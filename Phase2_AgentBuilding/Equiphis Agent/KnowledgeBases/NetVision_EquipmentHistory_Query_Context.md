@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Use this guide as semantic context when querying the Fabric table:
+Use this guide as semantic context when querying the Fabric view:
 
-`[MES_Analytics].[TrainingVision_EQUIPHIS4]`
+`[MES_Analytics].[vw_EQUIPHIS4]`
 
 The guide describes how to identify the relevant fields and query patterns for equipment-history analysis.
 
@@ -47,7 +47,7 @@ These are the primary status-related fields to inspect for status transitions an
 - `PM_CODE`
 - `PM_NAME`
 
-Inspect these fields when identifying PM-related history. Retrieve them with timestamps, equipment identity, status fields, and comments to understand the recorded PM event. The table metadata does not define PM code meanings or the rules for determining PM start, completion, or duration.
+Inspect these fields when identifying PM-related history. Retrieve them with timestamps, equipment identity, status fields, and comments to understand the recorded PM event. The view metadata does not define PM code meanings or the rules for determining PM start, completion, or duration.
 
 ### Repair-related context
 
@@ -83,7 +83,7 @@ When the intent is to establish the equipment state at the present/latest record
 - Use the validated event-time and status-transition semantics to select the applicable record and reconstruct the state.
 - For a historical point-in-time state, retrieve the event(s) immediately before and after the requested time when needed to establish the state interval.
 
-**Important:** The table's metadata alone does not identify a definitive "current status" rule, status-transition direction, or authoritative timestamp.
+**Important:** The view's metadata alone does not identify a definitive "current status" rule, status-transition direction, or authoritative timestamp.
 
 ### B. Chronological history, incident reconstruction, and before/while/after analysis
 
