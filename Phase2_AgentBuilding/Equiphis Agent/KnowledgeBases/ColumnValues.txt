@@ -1,0 +1,835 @@
+SELECT DISTINCT
+    STATUS1_CODE,
+    STATUS1_NAME
+FROM [MES_Analytics].[vw_EQUIPHIS4]
+ORDER BY STATUS1_CODE, STATUS1_NAME;
+
+STATUS1_CODE	STATUS1_NAME
+NULL	NULL
+0 	SETUP_DOWN
+1 	PROD_UP
+2 	PROD_DOWN
+3 	MAINT_UP
+4 	MAINT_DOWN
+7 	ENG
+A 	SUSTAINING
+AB	DELAY_DOWN
+AC	MACHINE_QUAL
+AD	ENG_PENDING
+AE	PENDING
+AF	SCHED_PEND
+AG	SUBFAB_DOWN
+AH	SUBFAB_PENDING
+AI	NO_OPER
+AJ	NO_WIP
+AK	NO_SUPPORT
+AL	NO_QUAL_RESULT
+AM	STNDBY_PENDING
+AN	STNDBY
+AO	SCHED_WAIT
+AP	LT_IDLE
+AQ	PM_PENDING
+AR	FACIL_WORK
+B 	ENG_UP
+C 	ENG_DOWN
+F 	MAJOR_DOWN
+G 	MFG_UP
+I 	DEV_UP
+K 	QUAL_REVIEW
+L 	SUPPLY_DOWN
+M 	AUTOMTN_DOWN
+N 	INSTL_DOWN
+O 	REWORK
+P 	MAINT_PENDING
+Q 	THIRD_PARTY
+R 	SCHED_QUAL
+S 	EQUIPREP_DOWN
+T 	SUST_PENDING
+U 	TRNG_DOWN
+V 	STNDBY_DOWN
+W 	SUST_DOWN
+X 	PM_DOWN
+Y 	UNSCHED_QUAL
+Z 	FACIL_DOWN
+
+
+
+SELECT DISTINCT
+    STATUS2_CODE,
+    STATUS2_NAME
+FROM [MES_Analytics].[vw_EQUIPHIS4]
+ORDER BY STATUS2_CODE, STATUS2_NAME;
+
+
+STATUS2_CODE	STATUS2_NAME
+NULL	NULL
+/	CONTRACT_PART
+0	 
+1	VENDOR_DELAY
+2	VENDOR_WORK
+3	TOOLTIME_DELAY
+4	MAINT_DELAY
+5	PM_BEGIN
+6	PM_CONT
+7	MAINT_BEGIN
+8	MAINT_CONT
+9	PROCYON_COAT
+>	ENG_QUAL
+A	TSTWFR_DELAY
+B	REQUAL_BADWAFER
+C	QUAL_BEGIN
+D	QUAL_CONT
+E	CRIB_PART
+F	MAINT_PART
+G	LIQUID_GAS
+H	ENG_BEGIN
+I	SETUP_DELAY
+J	ENG_CONT
+L	ENG_DELAY
+M	FACIL_BEGIN
+N	FACIL_CONT
+O	TUNING
+P	SUST_BEGIN
+Q	SUST_CONT
+R	BAFFLE_CHANGE
+S	FACIL_DELAY
+T	PM_DELAY
+U	PM_PUSH
+V	QUAL_DELAY
+W	REVIEW_BEGIN
+X	REVIEW_CONT
+Y	REVIEW_DELAY
+Z	SUST_DELAY
+\	E_REQ
+^	ENG_SPC
+|	ENG_FG
+
+
+
+SELECT DISTINCT
+    PM_CODE,
+    PM_NAME
+FROM [MES_Analytics].[vw_EQUIPHIS4]
+ORDER BY PM_CODE, PM_NAME;
+
+PM_CODE	PM_NAME
+NULL	NULL
+0 	 
+1 	DAILY
+2 	WEEKLY
+3 	BI-WEEKLY
+4 	TRI-WEEKLY
+5 	MONTHLY
+6 	BI-MONTHLY
+7 	QUARTERLY
+8 	SEMIANNUAL
+9 	ANNUAL
+A 	UNSCHED
+AA	6YEAR
+AB	10YEAR
+AC	WIPE_DOWN
+AE	PLASMATUBE
+AF	ANNUAL_1
+AG	ANNUAL_2
+AH	ANNUAL_3
+AI	ANNUAL_4
+AJ	ANNUAL_5
+AK	ANNUAL_6
+AL	5YEAR
+AM	BIENNIAL_2
+AT	PIN_CLEAN
+AV	FILTER_CHG
+BA	QUARTERLY1
+E 	TEOSAMPULE
+F 	BIENNIAL
+G 	TRIENNIAL
+H 	TARGET_CHG
+I 	18MONTH
+K 	KIT_CHG
+L 	WFR_HLDR
+M 	WET_CLEAN
+O 	TRI-ANNUAL
+P 	SHWRHD_WIP
+Q 	TUBE_CHG
+R 	BOAT_CHG
+S 	TLC_AMPULE
+U 	TAPE_CHG
+V 	SOURCE
+W 	GAS_BOTTLE
+X 	PAD_CHANGE
+Y 	COMP_CLEAN
+Z 	DOME_CHG
+
+SELECT DISTINCT
+    REPAIR1_CODE,
+    REPAIR1_NAME
+FROM [MES_Analytics].[vw_EQUIPHIS4]
+ORDER BY REPAIR1_CODE, REPAIR1_NAME;
+
+REPAIR1_CODE	REPAIR1_NAME
+NULL	NULL
+
+same result for repair 2 and 3
+
+
+SELECT DISTINCT
+    REPAIRCODE
+FROM [MES_Analytics].[vw_EQUIPHIS4]
+ORDER BY REPAIRCODE;
+REPAIRCODE
+NULL
+350/400
+A-Box
+AC/DC Power Supply/Input
+ADH Unit
+AME_PM_REWORK
+ASML - Alignment/Overlay
+ASML - C&T
+ASML - Computer
+ASML - Hotspot
+ASML - Illumination/Exposure
+ASML - Leveling/Focus
+ASML - Reticle Handling
+ASML - Reticle Placed Badly
+ASML - WHE - Chuck/Stage
+ASML - WHE - Dipod
+ASML - WHE - WTS
+ASML - Wafer Stage
+ASML Wafer Handling
+ATMX Line/Components
+ATP board
+Abort
+Accel
+Adjustment drift
+Adjustment- Boat Adapter
+Adjustment- Cassette
+Adjustment- Combs
+Adjustment- Platform
+Adjustment- Retainer
+Adjustment- Sensor
+Adjustment- Switch
+Air (CDA)
+Air (CDA)/Pneumatics
+Aligner
+Alignment
+Alignment/Overlay
+Alignment/leak
+Aluminum sticking
+AutoLoader
+Autofill
+Autofill H2O2
+Autofill H2SO4
+Autofill HCL
+Autofill HF
+Autofill NH4OH
+Autoloader/DFL
+Automation
+Automation/Movelots
+BIC Abort
+BOATCOAT
+BRUSH
+BSG
+Back/Frontplane heater
+Backplane bellows
+Bad Part
+Baffle Wafer
+Bank Idle Rules
+Baratron
+Baratron/Pressure Switch
+Battery
+Bearing-Lead screw
+Bell Jar
+Belt
+Belt- Switch
+Blade Change
+Blanket Heater
+Blower Fan
+Blower/Cooling Air
+Blower/Fan
+Boat Elevator
+Boat Elevator Robot
+Boat Issue
+Boat Loader
+Boat Loader Abort
+Boat Teach
+Breaker
+Broken Wafer
+Bubbler
+Bulkfill
+C&T
+CDA pressure
+CO2
+CO2 System
+Carrier
+Cassette
+Cassette Issue
+Cassette Mapping
+Cassette Platform
+Cassette platform
+Center Station/Aligner
+Chamber Componet 
+Chamber Inspection
+Chamber Lift Assembly
+Chamber Pump
+Chamber componet
+Chamber/Tool Not Ready
+Chem-Coat
+Chem-Dev
+Chemical Delivery/Waste Collection
+Chiller/HX
+Chuck
+Circuit breaker
+Clamp ring
+Clean - Failed Qual
+Cleaner
+Cleaner -  Megasonic
+Cleaner - BB1
+Cleaner - BB2
+Cleaner - IPA Dryer
+Cleaner - Input
+Cleaner - SRD
+Cleaner -Walking Beams
+Cleaning
+Coat Cup Issue
+Coat Unit
+Computer
+Computer/Controller
+Computer/Software
+Condition Target/Kit
+Conductivity Control
+Conductivity/Resistivity
+Consumables
+Contactor
+Control boards
+Controller
+Controller/Software
+Convectron gauge
+Cool station
+Cooling
+Cooling Water
+Cooling system
+Core
+Crane - Robot
+Cryo Compressor
+Cryo base pressure
+Cryo pump
+DC power supply
+DI Heater
+DTC TC
+DTC sheath
+Decel
+Defect
+Dev Cup Issue
+Develop Unit
+Did Not Investigate
+Digital I/O- Opto 22
+Disk Temp
+Dome
+Door
+Door / Slit
+Door Seal
+Door assembly
+Door seal
+Drive cable
+Drive- Retainer
+Drive- Stepper
+Driver Servo Controller
+Dropped Wafer
+Dropped wafer
+E-FLOW
+E-Shower
+E-chuck
+EFEM
+EM Connection
+ESC/Chuck
+ESC/IHC
+EV or Pnuematic valve
+EV/Solenoid/Pneumatic Valve
+Edge Exclusion
+Electrical
+Electrical - non WH
+Electrical power
+Electrode
+Electronics
+Element
+End Point
+End Station In-Air
+End Station In-Vac
+Endpoint
+Endstation In-Air
+Endstation In-Vac
+Eng Assistance
+Eng Inspection/Adjustment
+Engineering
+Etch Rate
+Eurotherm
+Exception Error
+Exhaust
+Extraction
+Extraction Electrode
+FABS
+FabGuard
+FabGuard Limit
+Fabguard
+Fabguard Issue
+Fac. Air
+Fac. Gas
+Fac. Power
+Fac. Water
+Facilities
+Facilities / Power Bump
+Fail Particle
+Failed Qual
+False defects
+Faraday
+Flakes
+Flow - Develop
+Flow - HMDS
+Flow - Resist
+Flow - Solvent
+Flow Rate
+Flow X
+Flow alarm
+Furnace Electrical
+Fuse
+Fuse/sensor
+GAS
+Gas
+Gas (N2/Ar)
+Gas Cabinet
+Gas Control System
+Gas Delivery
+Gas Module
+Gas Supply/Flow
+Gas delivery
+Gas/MFC
+Gate valve
+Gate/Pend/Throttle Valve
+Gate/Slit Valve Assembly
+Gauge
+Gold Components/Lamp Module
+Gyro drive
+H2 Alarm
+H2 Flow Abort
+HCLU
+HX Fill
+Handler
+Handler Robot
+Handling
+Hardware
+Head- Failed Qual
+Head- PTP
+Head- Wafer failed Load/Unload
+Head-Dechuck
+Heads
+Heat Exchanger
+Heat Treatment Unit
+Heat exchanger
+Heater
+Heater Related
+Helium Leakrate
+Helium Pressure
+Hi-Voltage
+High Particles
+Hit Trigger
+Host/Movelots
+Hotspot
+I/O Card
+IPA Dryer
+IR Heater
+Illumination / Exposure
+Illumination/Exposure
+Incoming Material
+Incoming wafer issue
+Incorrect State Logged
+Index Wheel
+Interlock
+Ion Gauge/Gas controller
+Ion tube
+Jet Adjust
+L Load lock
+LL Lift/Sealing Assembly
+Laminar blower
+Lamp
+Lamp Change
+Lamp module
+Lamps
+Laser
+Lead Screw
+Leak
+Leak Check Failure
+Leakcheck after PM
+Leaking Parts
+Level Sensor
+Level Sensor/Tank
+Leveling / Focus
+Leveling/Focus
+Lift Cylinder
+Lift Sensor
+Lifter
+Light Curtain
+Linear Drive
+Liquid Leak
+Load Arm
+Load lock door
+LoadLock
+Loadlock
+Loadlock Hi-vac bellows
+Lost
+Lubrication
+MER
+MFC
+MPI/Inject Flange/Accuset
+Macobot
+Magnet
+Magnetron
+Main Control System
+Maint Control System
+Mech pump
+Mech. Adjustment
+Mech/vacuum valve
+Mechanical
+Mechanical Chuck
+Metrology
+Microwave
+Mispeel
+Motor
+Motor Feedback
+Motor- Retainer
+Motor- Stepper
+Motor/Tach
+N2lo Flow Abort
+Neslab
+Neslab Coolflow II
+No Issues Found
+No problem found
+O-Ring
+O-ring
+O2 Analyzer
+O2 Flow Abort
+OCU
+OCU/Computer
+Operator
+Operator Error
+Operator Moved-in Lot Incorrectly
+Operator Placed on Wrong Port
+Operator Took Wrong Lot
+Operator error
+Operator/Tool Loading
+Optics
+Orienter
+Other
+Other chamber maintenance
+Oven door
+Over Pressure
+Overflow
+Overspeed Error
+Ozone Generator
+P&P/Robot
+PC
+PC board
+PC board/Computer
+PCV/Iso Valve/U Pipe
+PEF
+PFG
+PLC
+PM
+PM Status Change
+PM: Offset change
+PM:Holder change
+PM:REGEN
+PM:Target change
+PM_Down
+PM_Unplanned
+Pad Conditioner
+Parallel Lens
+Particles
+Pedestal
+Plasma 
+Platen
+Pneu. Control
+Pneu. Cylinder
+Pneu. Line
+Pneu. Valve
+Pneumatic
+Pneumatic - non WH
+Pneumatic solenoid valve
+Pneumatics
+Pod or Cassette
+Port - Barcode Reader
+Port - Rotation Axes
+Port - Travel Axes
+Power Supply
+Power supply
+Pressure
+Pressure Control
+Pressure Control Valve
+Pressure control
+Process Chamber
+Process Error
+Process Interrupt
+Process Tank
+Process kit
+Production
+Profile Temp Abort
+Profiler
+Pryo filter
+Pump
+Pump Exhaust/Abetement
+Pump Exhuast/Abetement
+Pwr Supply
+Pyro
+Pyro chiller
+Quad
+Quartz/SiC
+R Loadlock
+RF Generator/Match
+RF Strap
+RF generator/match
+RF/DC power supply
+RF/Microwave
+RMX motor/PCB
+RPC
+Range / Uniformity
+Recipe
+Recipe Adjustment
+Recipe problem
+Recipe/Sequence
+Recirculation Pump
+Relay
+Resonator
+Reticle Handling
+Reticle Table Driver Error
+Reticulation
+Robot
+Robot/Wafer Handling
+Robot/wafer handling
+Rorze
+Rotary Drive
+Rotation Assembly
+Rough Valve
+Rough pump
+SIC/Quartz Defect/Issue
+Safety
+Safety - EMO
+Safety/Interlock
+Scan
+Scrubber
+Sensor
+Sensor- Optical
+Sensor- Wafer
+Sensors
+Shaft Coupler
+Shielding
+Signal Cable- Elevator
+Signal Cable- Platform
+Slip free rings
+Slurry
+Software
+Software - MCS
+Software Crash
+Software Reset
+Software/Computer
+Software/computer
+Sonic System
+Source
+Spike Temp Abort
+Spin Motor/Driver
+Spindle/Indexer
+Stage
+State Change
+State change
+Status Change
+Stepper Motor/Driver
+Stepper controller/motor
+Stocker Robot
+Strip Rate
+Sun/Cell reset
+Susceptor Height
+Switch
+Switch- Elevator
+Switch- Platform
+Switch- Retainer
+Switch-Cassette
+System Error
+T&H
+T&H / TCU
+TC
+TC/Temp Controller/SCR/Pyrometer
+TCU
+TEL - ADH Unit
+TEL - Coat Unit
+TEL - Computer
+TEL - Develop Unit
+TEL - Flow Alarm
+TEL - Heat Treatment Unit
+TEL - T&H / TCU
+TEL - WEE
+TEL - WHE - CSB
+TEL - WHE - IFB
+TEL - WHE - PRB
+TEOS Delivery
+TS4000 Computer
+TXRF
+Tank Temperature/Conductivity
+Tape Change
+Target/Cathode
+Temp
+Temp Control
+Temp Control System
+Temperature 
+Temperature Control
+Temperature control
+Test wafer
+Thermocouple
+Thickness
+Tilt
+Time delay
+Tool Computer/Controller
+Tool Computer/Software
+Tool Computer/TS4000
+Tool Move
+Tool started without wafers
+Torch
+Torch Control System
+Torch Cooling Water
+Torch Flame Abort
+Torch Temp Abort
+Total Energy
+Track Wafer Handling
+Transfer Arm
+Transfer Arm/Robot
+Transfer Chamber Robot
+Transfer Module
+Transformer
+Tube 
+Tuning
+UPC/ESC
+Upgrade
+Upper Pneumatics
+VCS Reset
+VDS
+VESDA
+Vac. Control
+Vac. Feedthrough
+Vac. Line
+Vac. Valve
+Vacuum
+Vacuum Guage
+Vacuum Leak
+Vacuum gauge
+Vacuum pump
+Valve
+Valve failure
+Vehicle - Diverge / Steering Unit
+Vehicle - Hand Unit
+Vehicle - Hand Unit Level
+Vibration
+Vibration: Unbalanced Load
+WEE
+WHE - CSB
+WHE - Chamber
+WHE - Chuck/Stage
+WHE - Chucks/Stage
+WHE - Dipod
+WHE - IFB
+WHE - MPRA
+WHE - PRA/Maint Robot
+WHE - PRB
+WHE - Port
+WHE - Reverser
+WHE - Robot
+WHE - WTS
+WHE-CHILL
+WHE-CS
+WHE-OVEN
+WHE-SPIN
+WTS
+Wafer
+Wafer Detect/Mapping Laser/Sensor
+Wafer Handling
+Wafer Mapping
+Wafer Rejects
+Wafer Stage
+Wafer Transfer Robot
+Wafer Transfer Station
+Wafer Walkout
+Wafer handling
+Wafer holder /other
+Wafer holder latch
+Wafer in Pocket Check
+Wafer mapping
+Wafer position sensor
+Wafer pusher
+Wafer tray
+Wand/Arm/Blase/Robot Assembly
+Warped Wafer
+Waste Cart
+Water
+Water flow
+Water leak
+Water/water leak
+Watlow/Anaphaze
+Waveguide
+Wet Robot
+Wheel Change
+Wheel Dressing
+Wire/Connector
+Wiring
+Wiring/Cable
+electronics /signal/wiring
+other faulty part
+pressure control
+wafer handling/Robot
+
+ignorerecords - no data only null and blanks
+
+SELECT DISTINCT
+    COMMENTTYPE
+FROM [MES_Analytics].[vw_EQUIPHIS4]
+ORDER BY COMMENTTYPE;
+
+
+COMMENTTYPE
+
+??
+AM
+AS
+CA
+CC
+CM
+CO
+CS
+DM
+DP
+ED
+EL
+FC
+FE
+FI
+IL
+MA
+MD
+ME
+MM
+MT
+OC
+PC
+PD
+PE
+PM
+RI
+RO
+RR
+SC
+SE
+TM
+TW
+UC
+
+
+
+Lineorder had int values from 0 to 65
+machine priority had values like null , blank 0 to 5 .
+
+any context on machine types and description in a broad way .
