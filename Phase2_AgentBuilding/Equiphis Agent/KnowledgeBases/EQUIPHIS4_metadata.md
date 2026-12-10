@@ -2,20 +2,20 @@
 
 ## Source and scope
 
-This document preserves the table details, all 28 column metadata entries, and both sample rows supplied from the query results.
+This document preserves the view details, all 28 column metadata entries, and both sample rows supplied from the query results.
 
-- **Fully qualified table:** `[MES_Analytics].[TrainingVision_EQUIPHIS4]`
+- **Fully qualified table:** `[MES_Analytics].[vw_EQUIPHIS4]`
 - **Platform context:** Microsoft Fabric
-- **Object:** Table, not a view
-- **Definition availability:** The supplied results contain table details and column metadata, not an original `CREATE TABLE` statement.
-- **Sample scope:** Two sample rows only; these do not establish the full table contents or latest records.
+- **Object:** View
+- **Definition availability:** The supplied results contain view details and column metadata, not an original `CREATE TABLE` statement.
+- **Sample scope:** Two sample rows only; these do not establish the full viewcontents or latest records.
 - **Value notation:** `NULL` represents a supplied null value. An empty cell represents a supplied blank value, distinct from `NULL`.
 
 ## 1. Table details
 
 | SchemaName | TableName | ObjectID | ObjectType | CreatedDate | ModifiedDate |
 | --- | --- | --- | --- | --- | --- |
-| MES_Analytics | TrainingVision_EQUIPHIS4 | 1212895738 | USER_TABLE | 2026-10-01T19:51:26.290 | 2026-10-01T19:51:26.290 |
+| MES_Analytics | vw_EQUIPHIS4 | 1212895738 | USER_TABLE | 2026-10-01T19:51:26.290 | 2026-10-01T19:51:26.290 |
 
 ## 2. Column metadata
 
