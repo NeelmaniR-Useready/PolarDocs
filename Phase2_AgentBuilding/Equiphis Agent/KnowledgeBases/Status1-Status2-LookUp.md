@@ -1,29 +1,59 @@
 # EQUIPHIS4 Status Semantics and View-Only SQL
 
-## 1. Agent contract: classify in knowledge, filter in SQL
+## 1. Agent contract: classify from the governed lookup, query through the approved view
 
-**This document replaces any earlier example that queries or joins the NetVision source tables.** The agent queries only its configured EQUIPHIS4 object. The source lookup snapshots are knowledge, not SQL tables the agent can access.
+**Runtime boundary:** `EquipHistQuery` currently queries only the configured EQUIPHIS4 history view. Do not query or join NetVision source tables from the agent. The vendor brief proposes integrating `dbo.EQUIPSTS1` upstream through a governed, refreshable lookup, then exposing the approved classification fields through a validated reporting view or other approved interface. This is a proposed integration, not a deployed capability.
+
+**No hardcoded classification:** Do not use static status-to-availability, production, or SEMI E10 mappings in prompts, SQL `CASE` expressions, static code predicates, or application logic. The snapshots and code lists below are reference and validation material, not runtime classification rules. Until an approved lookup is accessible, return raw history or exact named/code matches when useful and state which classified result cannot be produced. This does not prevent an exact status or secondary reason filter when the user explicitly requests that status or reason.
 
 | Source | Role | What the agent may do |
 | --- | --- | --- |
-| `dbo.EQUIPST1` snapshot | Authority for primary state: availability, hard-down, production and SEMI E10 classifications | Resolve the requested meaning to exact `STATUS1_CODE` values before generating SQL. |
+| `dbo.EQUIPSTS1` (vendor brief) | Authoritative source for primary classification flags in the proposed integration | Use only through an approved governed interface after deployment and validation. |
+| `dbo.EQUIPST1` snapshot (legacy document label) | Supplied reference for general availability and hard-down checks | Use for validation only. Confirm the deployed object name and relationship to `dbo.EQUIPSTS1`; do not assume the names are interchangeable. |
 | `dbo.EQUIPST2` snapshot | Secondary activity or reason labels | Resolve a requested reason to exact `STATUS2_CODE` values when verified. Never use it to classify primary availability. |
 | `dbo.EQUIPST_LINK` | Currently configured primary/secondary combinations | Use only as reference when configuration evidence is available. Do not join or restrict history to configured pairs. |
 | Configured EQUIPHIS4 object | Queryable history with the 28 columns in Section 6 | Use only its configured name and exposed columns. |
 
-**Object name:** Examples use `[MES_Analytics].[vw_EQUIPHIS4]` as the view name. Use the exact object configured in the agent's SQL action. The linked metadata identifies `[MES_Analytics].[TrainingVision_EQUIPHIS4]` as a Fabric **table**, not the view. Do not switch to that table unless it is the configured object. The 28-column contract here is the schema supplied for this task.
+**Object name:** Examples use `[MES_Analytics].[vw_EQUIPHIS4]` as the view name. Use the exact object configured in the agent's SQL action. The 28-column contract here is the schema supplied for this task.
 
 ## 2. Decision procedure for every status request
 
 1. Identify the user's intent: status records, a specific status, a reason/activity, an episode, a duration, or recovery. Keep equipment and date constraints separate from status classification.
-2. Select the semantic dimension. Unqualified **down events** means general `AVAILABILITY = DOWN` in the knowledge snapshot. Hard down, production down and E10 down are different requests. Do not translate them into general DOWN unless the user asks for both.
-3. Resolve **every** matching code in the verified snapshot. Use `STATUS1_CODE IN (...)` in SQL; display `STATUS1_NAME` for readability. Use `STATUS1_NAME` as an exact fallback only if the approved mapping establishes the name and no verified code is available. Do not require both code and name to match, or use `LIKE '%DOWN%'`.
-4. Generate read-only SQL against the configured EQUIPHIS4 object. Never reference `AVAILABILITY`, `HARD_DOWN`, `ACTIVE`, `PRODUCTION_*`, `E10_*`, `Status1CodeId`, `Status2CodeId`, `NEXT_STATUS1_NAME` or permissions as SQL columns. Do not join the source tables. An explicit literal in a result, such as `'DOWN' AS KB_AVAILABILITY`, is allowed if labeled as a knowledge-derived classification, not a stored field.
+2. Select the semantic dimension. Unqualified **down events** means general `AVAILABILITY = DOWN` in the governed lookup. Hard down, production down and E10 down are different requests. Do not translate them into general DOWN unless the user asks for both.
+3. Select the classification field in Section 3. Use the approved governed interface to evaluate the requested flag or obtain the complete, current or historically applicable code set at runtime. Do not substitute snapshot code lists, infer from status names, or use `LIKE '%DOWN%'`. For an exact named status, use the verified exact code, or an exact name if the mapping verifies the name but no code is available. Do not require both code and name to match.
+4. Generate read-only SQL against the configured history view. Do not reference `AVAILABILITY`, `HARD_DOWN`, `ACTIVE`, `PRODUCTION_*`, `E10_*`, `Status1CodeId`, `Status2CodeId`, `NEXT_STATUS1_NAME` or permissions as columns of the current view. Do not join the source tables from the agent. Use classification fields directly only after an approved interface exposes them. If a separate approved lookup supplies codes dynamically, use only those returned codes in the history filter and retain the lookup version or as-of basis.
 5. For mapped event queries, the exact code predicate excludes NULL/blank and other unmapped values. The linked metadata shows sample comment rows with NULL STATUS1; it does not establish a universal row-type rule. Apply an additional status-row discriminator only if verified by `Equiphistory_StatusEvent.md` or the deployed view definition. Do not guess from `COMMENTS`, `COMMENTTYPE`, or `LINEORDER`.
 6. Do not exclude inactive definitions from history. Do not apply an `IGNORE_RECORD` filter unless the approved rule specifies it. If a date window is requested, use the timestamp approved for that purpose; apply `>=` start and `<` end. Do not assume `DATE_TIME` and `DATE_TIME_RUN` are interchangeable.
 7. Return one row per matching history record, with machine, approved timestamp, primary code/name and secondary code/name as separate columns. A count of DOWN-classified rows is not a count of distinct outages. If lookup coverage is incomplete, report that limitation rather than assigning a state to unknown codes. If no rows match, say no matching status records were found in the queried object and scope, not that no downtime occurred.
 
 ## 3. Verified general classification filters
+
+### 3.1 Governed lookup filters for general, production, and SEMI E10 requests
+
+The predicates below describe conditions on the **governed lookup**, not SQL columns on `[MES_Analytics].[vw_EQUIPHIS4]`. “Asserted” means the validated true value for that field in the deployed schema; do not assume `1`, `Y`, or any other encoding. The examples are cross-checks, not exhaustive code sets or runtime filters.
+
+| User intent | Condition on the governed lookup | Validation example or boundary |
+| --- | --- | --- |
+| General up, down, or NOOP | `AVAILABILITY` equals the requested `UP`, `DOWN`, or `NOOP` value | `STANDBY` is general DOWN but E10 nonscheduled. |
+| Hard down | `HARD_DOWN` is asserted, if exposed and validated | Add general DOWN only if both conditions are requested. |
+| Production up / production down | `PRODUCTION_UP` / `PRODUCTION_DOWN` is asserted, respectively | An exact `PROD_UP` or `PROD_DOWN` request is not the full production classification. |
+| SEMI E10 uptime / downtime | `E10_UP` / `E10_DOWN` is asserted, respectively | Do not substitute general availability. |
+| **SEMI E10 unscheduled downtime** | **`E10_DOWNUNSCH` is asserted** | `PROD_DOWN` and `MAINT_DOWN` are vendor-brief examples. Do not include all general DOWN statuses or use the complement of scheduled downtime. |
+| **SEMI E10 scheduled downtime** | **`E10_DOWNSCHED` is asserted** | `PM_DOWN` is a vendor-brief example. Do not infer this from a PM label or use the complement of unscheduled downtime. |
+| SEMI E10 nonscheduled time | `E10_NONSCHED` is asserted | `STANDBY` is an example. Nonscheduled time is not unscheduled downtime. |
+| SEMI E10 engineering uptime | `E10_UPENG` is asserted | `MAINT_UP` is an example. |
+| SEMI E10 productive uptime | `E10_UPPROD` is asserted | `PROD_UP` is an example. Do not substitute `PRODUCTION_UP`. |
+| SEMI E10 standby uptime | `E10_UPSTNDBY` is asserted | `STNDBY` is an example; it is not `STANDBY`. |
+| SEMI E10 manufacturing uptime | `E10_UPMFG` is asserted, if exposed and validated | This field appears in the supplied lookup material. Confirm its deployed definition; do not infer it from `MFG_UP`. |
+| Combined classifications or a recorded reason | Apply each explicitly requested lookup condition and any verified `STATUS2_CODE` reason filter | Example: unscheduled downtime with a maintenance delay. The reason is not itself a downtime classification. |
+
+Use the requested detail flag without adding a parent flag unless the approved reporting rule requires both. Do not assume flags are mutually exclusive, treat NULL as false, or add category totals without an approved overlap rule. If a request for scheduled or unscheduled downtime could refer to a non-E10 business definition, clarify only when the distinction would change the result.
+
+**Execution rule:** For classified records, use the approved reporting interface or a complete, validated code set obtained dynamically from it. If that interface is unavailable, do not generate a static `IN` list from the examples. State the missing lookup and offer raw history or an exact status match, clearly labeled as such. A classified row count is not an outage count or elapsed downtime.
+
+### 3.2 Supplied general classification snapshot checks (reference only)
+
+The following predicates are preserved to validate the supplied snapshot. They are not approved runtime filters for availability, hard-down, production, or E10 reporting.
 
 | User intent | Knowledge rule | Predicate on the view |
 | --- | --- | --- |
@@ -34,11 +64,11 @@
 | General DOWN and hard down | Both conditions | `STATUS1_CODE IN ('2', '4', '7', '8', '9', 'C', 'F', 'H', 'J', 'L', 'M', 'S', 'W', 'X', 'Z', '0', 'AG', 'AR')` |
 | General DOWN but not hard down | `AVAILABILITY = DOWN` and `HARD_DOWN = N` | `STATUS1_CODE IN ('D', 'E', '5', '6', 'A', 'K', 'R', 'Y', 'AB', 'AC')` |
 | Specific status, e.g. PROD_DOWN | Exact primary status | `STATUS1_CODE = '2'` |
-| DOWN events with MAINT_DELAY | General DOWN and secondary reason | General DOWN code set **and** `STATUS2_CODE = '4'` |
-
+| Scheduled Downtime | PM_DOWN | `STATUS1_CODE = 'X'` |
+| Unscheduled Downtime | PROD_DOWN and MAINT_DOWN |  `STATUS1_CODE IN ('2','4')` |
 **Checks:** `PM` (`5`), `QUAL` (`6`), `ENG` (`7`), and `STANDBY` (`9`) qualify as general DOWN. `INSTL_DOWN` (`N`), `TRNG_DOWN` (`U`), and `STNDBY_DOWN` (`V`) do not: they are NOOP. `STNDBY` (`AN`) is UP and is not `STANDBY` (`9`). `PM_PENDING` (`AQ`) is UP and is not `PM_DOWN` (`X`). Primary code `'0'` means `SETUP_DOWN`; it is not the same field or meaning as secondary code `'0'`. Codes are strings, including digits and punctuation. Preserve exact values.
 
-### View-only SQL example: all general DOWN records
+### Legacy SQL example: general DOWN snapshot check (not for agent execution)
 
 ```sql
 SELECT
@@ -58,17 +88,25 @@ WHERE v.STATUS1_CODE IN (
 );
 ```
 
-This is the classification core. Add a parameterized `v.MACHINE = @Machine` or `v.MachineId = @MachineId` when scoped to one machine, and parameterized date bounds on the approved timestamp when requested. Bind parameters through the SQL action's supported mechanism. Add chronological ordering only on the approved timestamp; use a tie-breaker only if approved. If the user asks for a count, use the same predicates with `COUNT_BIG(*)` and label it a count of matching status records. Never silently cap an "all" request.
+For a controlled snapshot validation only, add a parameterized `v.MACHINE = @Machine` or `v.MachineId = @MachineId` when scoped to one machine, and parameterized date bounds on the approved timestamp when requested. Bind parameters through the SQL action's supported mechanism. Add chronological ordering only on the approved timestamp; use a tie-breaker only if approved. If the user asks for a count, use the same predicates with `COUNT_BIG(*)` and label it a count of matching status records. Never silently cap an "all" request.
 
 ## 4. Other status semantics and confidence boundaries
 
-- **Production:** Resolve `PRODUCTION_UP` or `PRODUCTION_DOWN` to a complete, verified code set before querying. An exact label such as `PROD_DOWN` is a specific code, not necessarily every production-down status. Do not infer the full set from the label or general availability.
-- **SEMI E10:** Resolve the requested `E10_UP`, `E10_DOWN`, `E10_NONSCHED`, `E10_UPENG`, `E10_UPMFG`, `E10_UPPROD`, `E10_UPSTNDBY`, `E10_DOWNSCHED` or `E10_DOWNUNSCH` flag to verified codes. The examples below are **not exhaustive**. If the agent has no complete, column-aligned mapping, do not claim a complete E10 or production result or silently substitute a different dimension. Explain what mapping is missing. Do not sum potentially overlapping detail flags without approved reconciliation rules.
+- **Production:** Evaluate `PRODUCTION_UP` or `PRODUCTION_DOWN` through the governed lookup, or use a complete code set dynamically obtained from it. An exact label such as `PROD_DOWN` is a specific code, not necessarily every production-down status. Do not infer the full set from the label or general availability.
+- **SEMI E10:** Resolve the requested `E10_UP`, `E10_DOWN`, `E10_NONSCHED`, `E10_UPENG`, `E10_UPMFG`, `E10_UPPROD`, `E10_UPSTNDBY`, `E10_DOWNSCHED` or `E10_DOWNUNSCH` flag through the governed lookup, not a static code list. The examples below are **not exhaustive**. If the agent has no complete, column-aligned mapping, do not claim a complete E10 or production result or silently substitute a different dimension. Explain what mapping is missing. Do not sum potentially overlapping detail flags without approved reconciliation rules.
 - **Recorded reason:** Use `STATUS2_CODE` and `STATUS2_NAME` as recorded context. Keep DOWN rows with NULL/unmapped secondary status unless the user specifically filters for a reason. `BEGIN`, `CONT`, and `DELAY` are not proven interval boundaries. A recorded reason is not a proven root cause.
-- **Workflow and permissions:** `NEXT_STATUS1_NAME`, `COLOR_CODE`, `OrderPlace` and `ALLOW_*` are source configuration, not observed transitions, permissions exercised, or duration measures.
 - **Configured combinations:** The supplied `EQUIPST_LINK` extract reported 60 links across 16 primary states and 40 secondary labels. All linked secondary rows were active; inactive `PROD_QUAL` had three links. Labels such as `TSTWFR_DELAY`, `QUAL_BEGIN`, and `FACIL_DELAY` can occur under multiple primary states. The supplied EQUIPHIS4 definition joins status lookups by code without using the link table. Do not reject historical pairs because they are inactive, missing, or no longer configured. Do not claim a pair is currently configured without configuration evidence.
 - **Duration, episode count and recovery:** Apply approved rules from `Equiphistory_StatusEvent.md` where available. Retrieve the relevant full status timeline, not just DOWN rows, when sequencing transitions. Do not treat every DOWN row as an outage or the next row as recovery. Confirm timestamp, ties, ignored rows, NOOP treatment, boundary events outside the requested window, open intervals, and the recovery criterion. General UP is not necessarily production recovery. If required rules are missing, provide supported event results and identify the specific gap rather than inventing a metric.
 - **History and blanks:** Confirm effective dating before claiming a current snapshot reproduces past definitions. STATUS2 code `0`, blank-looking code/name, and SQL NULL are distinct until verified. Do not coalesce them into one code. Confirm whether NetVision enforces configured pairs at entry and how exceptions are recorded.
+
+### Governed integration and interval reporting
+
+- **Upstream join:** Validate the deployed object names, key types and uniqueness before joining historical `STATUS1_CODE` to `dbo.EQUIPSTS1.STATUS1_CODE`. If lookup versions are effective-dated, resolve the correct version for the interval or event according to the approved reporting policy. Check that the join neither duplicates history nor silently drops unmatched statuses; surface unknown classifications.
+- **Refresh and reproducibility:** Confirm how lookup changes are refreshed and how prior reports can be reproduced. Record the lookup version or as-of date and whether reporting uses event-time definitions or an approved restatement with current definitions. A current snapshot alone does not establish historical classifications.
+- **Duration:** Identify valid transitions per machine using the approved event rules. Retrieve the full relevant timeline and boundary events before applying category filters. Build intervals from each valid transition to the next, clip to the reporting window, then allocate the elapsed time using the applicable lookup flags. Validate comment-only rows, NOOP, NULL flags, timestamp ties, and open intervals. Aggregate by machine, equipment type, and period as requested. For availability or utilization ratios, use the approved denominator and reconcile overlapping flags before combining totals.
+- **Acceptance check:** Demonstrate that a governed lookup change is reflected after refresh without changing prompts, SQL mappings, or application logic, and that a prior report can be reproduced under its recorded lookup version or as-of policy.
+
+Source: Polar-provided vendor discussion brief and supplied lookup snapshots. Deployed join details, flag encodings, refresh behavior, and historical rules require vendor validation.
 
 ### Observed E10 examples, not exhaustive code lists
 
@@ -228,14 +266,6 @@ All 28 columns are nullable. The `REPAIR*_NAME` columns are `int` as supplied, d
 | 26 | `MACHINE_PRIORITY` | `varchar(8000)` |
 | 27 | `REPAIRCODE` | `varchar(8000)` |
 | 28 | `MachineId` | `int` |
-
-## 7. References and snapshot fidelity
-
-- [EQUIPHIS4 column metadata](https://github.com/NeelmaniR-Useready/PolarDocs/blob/main/Phase2_AgentBuilding/Equiphis%20Agent/KnowledgeBases/EQUIPHIS4_metadata.md#2-column-metadata)
-- [Technical alignment: status classification, examples, configured relationships and remaining decisions](https://github.com/NeelmaniR-Useready/PolarDocs/blob/main/Phase2_AgentBuilding/Equiphis%20Agent/KnowledgeBases/Technical_Alignment_Equiphis.md#51-status1-is-the-classification-authority)
-- `Equiphistory_StatusEvent.md`: use the approved event rules for timing and interval interpretation; do not infer them from lookup flags.
-
-The pasted source data is sufficient to map general availability and hard-down flags. It is not a verified column-aligned export for every production/E10 flag. Use a verified export with explicit empty fields before adding exhaustive production/E10 predicates. When the maintained lookup changes, refresh the knowledge mapping and regenerate the code predicates together.
 
 ## Appendix: supplied STATUS1 tokens for traceability only
 
