@@ -29,3 +29,27 @@ Query: Show the exact SQL passed to EquipHisQuery. If it was not run, say why.
 Result: Return an Excel-friendly Markdown table with one column per selected field and one row per returned record. Preserve values and timestamp precision. Display NULL and blank values as empty cells; explain the distinction separately when it matters.
 
 Equipment History Interpretation: Below the table, explain the findings using relevant filters, time windows, timestamps, transitions, or comments. Separate recorded facts, calculations, patterns, interpretations, and unknowns. Report tool errors plainly. Never invent records or metrics.
+
+
+
+
+KBs
+1. EquipHistory_KPI_Calculation_Guide.md ->  Provides step-by-step calculation guidance for E10 Availability, M-Ratio, CoV, MTTR, and MTBF. Explains how to reconstruct equipment status intervals, identify qualifying classifications, derive individual formula components, and calculate metrics using equipment-history data. Includes SQL guidance, validated examples, and rules for handling incomplete or uncertain data.
+2. Status1-Status2-LookupFilters.md -> 
+Updated_Status1-Status2-LookupFilters maps primary STATUS1 codes to general UP, DOWN, NOOP, and hard-down scheduled , unscheduled downtime classifications, and explains the limits of the available production and SEMI E10 mappings.
+It maps secondary STATUS2 codes to recorded activities or reasons without using them to determine primary availability.
+It shows how to turn verified mappings into exact SQL filters on the EQUIPHIS4 view without querying or joining the source lookup tables.
+It distinguishes matching status records from outage episodes, downtime duration, and recovery, which require separate event-sequencing rules.
+It contains equipment identifiers, event timestamps, primary status codes and names, secondary activity or reason codes and names, and recorded comments. The view does not expose production or SEMI E10 classification flags; those require the governed dbo.EQUIPSTS1 lookup.
+
+3. EquipHistory-StatusIntervals-TestQueries.md -> Use this guide when EquipHistory needs to calculate time in a status, check for a repeat Down after Production Up, or investigate a failure or similar incident.
+It provides reusable SQL for EquipHistQuery against [MES_Analytics].[vw_EQUIPHIS4], with guidance on which filters to apply before and after building the timeline.
+It distinguishes time in a status code from a verified Down episode and time to production recovery.
+It explains how to report chronological evidence and similar occurrences without inferring root cause or treating incomplete data as a negative result.
+
+4. NetVisionEquipHistory-details.md ->  NetVisionEquipHistory-details.md combines the schema metadata and query guidance for the Microsoft Fabric view [MES_Analytics].[vw_EQUIPHIS4].
+It lists all 28 columns with their data types, lengths, precision, scale, and nullability, and includes two complete sample records.
+It explains which fields to retrieve for equipment identification, event timestamps, status changes, preventive maintenance, repairs, and comments.
+It outlines query patterns for current and historical equipment states, incident timelines, downtime and recovery, and recurring issues.
+It also covers the source records and business rules needed to calculate availability, MTTR, and MTBF.
+It guides the agent to show supporting records and distinguish recorded facts from assumptions or unconfirmed interpretations.
