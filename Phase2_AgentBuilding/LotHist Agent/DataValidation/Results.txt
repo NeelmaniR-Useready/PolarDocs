@@ -1,0 +1,2149 @@
+I will include the findings of the data validation here for the report .
+
+
+ObjectName	Cnt
+MES.DimLot	3152942                     VisionProd.dbo.LOTSTATIC   3154607
+MES.FactLotStatus	3150022             VisionProd.dbo.LOTSTATIC,LOTSTATUS   3154607
+MES.DimRouteCodes	2225                VisionProd.dboPrc.RouteCodes 2225
+MES.DimRouteDescription	2706            VisionProd.dbo.RTEINFO 2706
+MES.DimRouteClass	4                   VisionProd.dbo.RTECLASSCODES 4 done
+MES.DimRouteStatusCodes	8               VisionProd.dbo.RTESTATUSCODES 8 done
+MES.DimProcessTechnology	167         VisionProd.dboPrc.ProcessCodes 167 done
+MES.DimTechnologyCodes	103             VisionProd.dboPrc.TechnologyCodes 103 done
+MES.DimLineageCodes	21                  VisionProd.dboPrc.LineageCodes 21 done
+MES.DimTechnologyFamilyCodes	52      VisionProd.dboPrc.TechnologyFamilyCodes 52 done
+
+Use this to confirm the Object Name the MES.{tablename} - fabric data or target dataset . VisionProd is a part of the Polar_Lakehouse_POC the tables listed there are the source dataset .
+
+Will start with MES.DimRouteClass and  VisionProd.TrainingVision.dbo.RTECLASSCODES 
+Target
+query 1 - SELECT COUNT(*) from MES.DimRouteClass;
+Result - 4
+
+Query 2 -
+DECLARE @SchemaName sysname = N'MES';
+DECLARE @TableName  sysname = N'DimRouteClass';
+
+DECLARE @QualifiedName nvarchar(517) =
+    QUOTENAME(@SchemaName) + N'.' + QUOTENAME(@TableName);
+
+DECLARE @ObjectId int = OBJECT_ID(@QualifiedName);
+DECLARE @CountExpressions nvarchar(max);
+DECLARE @ColumnList nvarchar(max);
+DECLARE @Sql nvarchar(max);
+
+IF @ObjectId IS NULL
+BEGIN
+    THROW 50001, 'Table not found or not visible in the current database.', 1;
+END;
+
+-- Build one distinct-count expression for each column.
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS nvarchar(max)
+        ), N', '
+    ),
+    @ColumnList = STRING_AGG(
+        CAST(QUOTENAME(c.name) AS nvarchar(max)), N', '
+    )
+FROM sys.columns AS c
+WHERE c.object_id = @ObjectId;
+
+-- Calculate all counts together, then return one row per column.
+SET @Sql = N'
+SELECT
+    p.[Column_Name],
+    p.[Distinct_Count]
+FROM (
+    SELECT ' + @CountExpressions + N'
+    FROM ' + @QualifiedName + N'
+) AS counts
+UNPIVOT (
+    [Distinct_Count] FOR [Column_Name] IN (' + @ColumnList + N')
+) AS p
+ORDER BY p.[Column_Name];';
+
+EXEC sys.sp_executesql @Sql;
+
+
+result:
+Column_Name	Distinct_Count
+Class_Code_Name	4
+Classcode_Description	4
+Is_Active	1
+Route_Class_Code_ID	4
+
+
+Source
+query:
+from pyspark.sql import functions as F
+
+# ============================================================
+# CONFIGURATION - CHANGE ONLY TABLE NAME
+# ============================================================
+
+TABLE_NAME = "Polar_Lakehouse_POC.VisionProd.`dbo.RTECLASSCODES`"
+
+# ============================================================
+# LOAD COMPLETE TABLE
+# ============================================================
+
+df = spark.table(TABLE_NAME)
+
+# ============================================================
+# CALCULATE DISTINCT COUNT FOR EACH COLUMN
+# ============================================================
+
+distinct_counts = df.agg(
+    *[
+        F.countDistinct(
+            F.col(f"`{col.replace('`', '``')}`")
+        ).alias(f"col_{i}")
+        for i, col in enumerate(df.columns)
+    ]
+).collect()[0]
+
+# ============================================================
+# DISPLAY COLUMN NAMES AND DISTINCT COUNTS AS TEXT
+# ============================================================
+
+print("=" * 80)
+print(f"{'Column_Name':<45} {'Distinct_Count':>20}")
+print("=" * 80)
+
+for i, col in enumerate(df.columns):
+    print(f"{col:<45} {distinct_counts[f'col_{i}']:>20,}")
+
+print("=" * 80)
+
+# ============================================================
+# DISPLAY TOTAL ROW COUNT AT THE END
+# ============================================================
+
+total_rows = df.count()
+
+print(f"\nTABLE NAME       : {TABLE_NAME}")
+print(f"TOTAL ROW COUNT  : {total_rows:,}")
+print(f"TOTAL COLUMNS    : {len(df.columns)}")
+print("=" * 80)
+
+
+Result : 
+================================================================================
+Column_Name                                         Distinct_Count
+================================================================================
+RteClassCodeId                                                   4
+CLASSCODE                                                        4
+ACTIVE                                                           1
+CLASSCODE_DESC                                                   4
+================================================================================
+
+TABLE NAME       : Polar_Lakehouse_POC.VisionProd.`dbo.RTECLASSCODES`
+TOTAL ROW COUNT  : 4
+TOTAL COLUMNS    : 4
+================================================================================
+
+
+
+Now we will validate MES.DimRouteStatusCodes	and               VisionProd.dbo.RTESTATUSCODES 
+
+
+Target
+Query
+SELECT COUNT(*) from MES.DimRouteStatusCodes;
+Result 8
+
+Query 
+
+
+DECLARE @SchemaName sysname = N'MES';
+DECLARE @TableName  sysname = N'DimRouteStatusCodes';
+
+DECLARE @QualifiedName nvarchar(517) =
+    QUOTENAME(@SchemaName) + N'.' + QUOTENAME(@TableName);
+
+DECLARE @ObjectId int = OBJECT_ID(@QualifiedName);
+DECLARE @CountExpressions nvarchar(max);
+DECLARE @ColumnList nvarchar(max);
+DECLARE @Sql nvarchar(max);
+
+IF @ObjectId IS NULL
+BEGIN
+    THROW 50001, 'Table not found or not visible in the current database.', 1;
+END;
+
+-- Build one distinct-count expression for each column.
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS nvarchar(max)
+        ), N', '
+    ),
+    @ColumnList = STRING_AGG(
+        CAST(QUOTENAME(c.name) AS nvarchar(max)), N', '
+    )
+FROM sys.columns AS c
+WHERE c.object_id = @ObjectId;
+
+-- Calculate all counts together, then return one row per column.
+SET @Sql = N'
+SELECT
+    p.[Column_Name],
+    p.[Distinct_Count]
+FROM (
+    SELECT ' + @CountExpressions + N'
+    FROM ' + @QualifiedName + N'
+) AS counts
+UNPIVOT (
+    [Distinct_Count] FOR [Column_Name] IN (' + @ColumnList + N')
+) AS p
+ORDER BY p.[Column_Name];';
+
+EXEC sys.sp_executesql @Sql;
+
+Result
+Column_Name	Distinct_Count
+Default_Owner_Code	8
+Is_Active	1
+Route_Status	8
+Route_Status_Description	8
+Route_Status_ID	8
+
+Source
+Query
+from pyspark.sql import functions as F
+
+# ============================================================
+# CONFIGURATION - CHANGE ONLY TABLE NAME
+# ============================================================
+
+TABLE_NAME = "Polar_Lakehouse_POC.VisionProd.`dbo.RTESTATUSCODES`"
+
+# ============================================================
+# LOAD COMPLETE TABLE
+# ============================================================
+
+df = spark.table(TABLE_NAME)
+
+# ============================================================
+# CALCULATE DISTINCT COUNT FOR EACH COLUMN
+# ============================================================
+
+distinct_counts = df.agg(
+    *[
+        F.countDistinct(
+            F.col(f"`{col.replace('`', '``')}`")
+        ).alias(f"col_{i}")
+        for i, col in enumerate(df.columns)
+    ]
+).collect()[0]
+
+# ============================================================
+# DISPLAY COLUMN NAMES AND DISTINCT COUNTS AS TEXT
+# ============================================================
+
+print("=" * 80)
+print(f"{'Column_Name':<45} {'Distinct_Count':>20}")
+print("=" * 80)
+
+for i, col in enumerate(df.columns):
+    print(f"{col:<45} {distinct_counts[f'col_{i}']:>20,}")
+
+print("=" * 80)
+
+# ============================================================
+# DISPLAY TOTAL ROW COUNT AT THE END
+# ============================================================
+
+total_rows = df.count()
+
+print(f"\nTABLE NAME       : {TABLE_NAME}")
+print(f"TOTAL ROW COUNT  : {total_rows:,}")
+print(f"TOTAL COLUMNS    : {len(df.columns)}")
+print("=" * 80)
+
+Result
+================================================================================
+Column_Name                                         Distinct_Count
+================================================================================
+RteStatusId                                                      8
+RTESTATUS                                                        8
+ACTIVE                                                           1
+RTESTATUS_DESC                                                   8
+DEFAULT_OWNERCODE                                                8
+================================================================================
+
+TABLE NAME       : Polar_Lakehouse_POC.VisionProd.`dbo.RTESTATUSCODES`
+TOTAL ROW COUNT  : 8
+TOTAL COLUMNS    : 5
+================================================================================
+
+
+
+
+
+Now we will validate MES.DimLineageCodes and   VisionProd.dboPrc.LineageCodes 
+
+
+Target
+Query
+SELECT COUNT(*) from MES.DimLineageCodes;
+Result
+21
+Query 
+
+DECLARE @SchemaName sysname = N'MES';
+DECLARE @TableName  sysname = N'DimLineageCodes';
+
+DECLARE @QualifiedName nvarchar(517) =
+    QUOTENAME(@SchemaName) + N'.' + QUOTENAME(@TableName);
+
+DECLARE @ObjectId int = OBJECT_ID(@QualifiedName);
+DECLARE @CountExpressions nvarchar(max);
+DECLARE @ColumnList nvarchar(max);
+DECLARE @Sql nvarchar(max);
+
+IF @ObjectId IS NULL
+BEGIN
+    THROW 50001, 'Table not found or not visible in the current database.', 1;
+END;
+
+-- Build one distinct-count expression for each column.
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS nvarchar(max)
+        ), N', '
+    ),
+    @ColumnList = STRING_AGG(
+        CAST(QUOTENAME(c.name) AS nvarchar(max)), N', '
+    )
+FROM sys.columns AS c
+WHERE c.object_id = @ObjectId;
+
+-- Calculate all counts together, then return one row per column.
+SET @Sql = N'
+SELECT
+    p.[Column_Name],
+    p.[Distinct_Count]
+FROM (
+    SELECT ' + @CountExpressions + N'
+    FROM ' + @QualifiedName + N'
+) AS counts
+UNPIVOT (
+    [Distinct_Count] FOR [Column_Name] IN (' + @ColumnList + N')
+) AS p
+ORDER BY p.[Column_Name];';
+
+EXEC sys.sp_executesql @Sql;
+
+Result-
+Column_Name	Distinct_Count
+Applications	9
+Base_Technology_IP	17
+Is_Active	1
+Lineage	21
+Lineage_ID	21
+
+
+Source
+Query
+
+
+
+from pyspark.sql import functions as F
+
+# ============================================================
+# CONFIGURATION - CHANGE ONLY TABLE NAME
+# ============================================================
+
+TABLE_NAME = "Polar_Lakehouse_POC.VisionProd.`dboPrc.LineageCodes`"
+
+# ============================================================
+# LOAD COMPLETE TABLE
+# ============================================================
+
+df = spark.table(TABLE_NAME)
+
+# ============================================================
+# CALCULATE DISTINCT COUNT FOR EACH COLUMN
+# ============================================================
+
+distinct_counts = df.agg(
+    *[
+        F.countDistinct(
+            F.col(f"`{col.replace('`', '``')}`")
+        ).alias(f"col_{i}")
+        for i, col in enumerate(df.columns)
+    ]
+).collect()[0]
+
+# ============================================================
+# DISPLAY COLUMN NAMES AND DISTINCT COUNTS AS TEXT
+# ============================================================
+
+print("=" * 80)
+print(f"{'Column_Name':<45} {'Distinct_Count':>20}")
+print("=" * 80)
+
+for i, col in enumerate(df.columns):
+    print(f"{col:<45} {distinct_counts[f'col_{i}']:>20,}")
+
+print("=" * 80)
+
+# ============================================================
+# DISPLAY TOTAL ROW COUNT AT THE END
+# ============================================================
+
+total_rows = df.count()
+
+print(f"\nTABLE NAME       : {TABLE_NAME}")
+print(f"TOTAL ROW COUNT  : {total_rows:,}")
+print(f"TOTAL COLUMNS    : {len(df.columns)}")
+print("=" * 80)
+Result
+
+================================================================================
+Column_Name                                         Distinct_Count
+================================================================================
+LineageId                                                       21
+LINEAGE                                                         21
+ACTIVE                                                           1
+BaseTechIP                                                      17
+Applications                                                     9
+================================================================================
+
+TABLE NAME       : Polar_Lakehouse_POC.VisionProd.`dboPrc.LineageCodes`
+TOTAL ROW COUNT  : 21
+TOTAL COLUMNS    : 5
+================================================================================
+
+
+
+
+Now we will validate MES.DimTechnologyFamilyCodes and   VisionProd.dboPrc.TechnologyFamilyCodes 
+
+
+Target
+Query
+SELECT COUNT(*) from MES.DimTechnologyFamilyCodes;
+Result
+52
+
+Query 
+
+
+DECLARE @SchemaName sysname = N'MES';
+DECLARE @TableName  sysname = N'DimTechnologyFamilyCodes';
+
+DECLARE @QualifiedName nvarchar(517) =
+    QUOTENAME(@SchemaName) + N'.' + QUOTENAME(@TableName);
+
+DECLARE @ObjectId int = OBJECT_ID(@QualifiedName);
+DECLARE @CountExpressions nvarchar(max);
+DECLARE @ColumnList nvarchar(max);
+DECLARE @Sql nvarchar(max);
+
+IF @ObjectId IS NULL
+BEGIN
+    THROW 50001, 'Table not found or not visible in the current database.', 1;
+END;
+
+-- Build one distinct-count expression for each column.
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS nvarchar(max)
+        ), N', '
+    ),
+    @ColumnList = STRING_AGG(
+        CAST(QUOTENAME(c.name) AS nvarchar(max)), N', '
+    )
+FROM sys.columns AS c
+WHERE c.object_id = @ObjectId;
+
+-- Calculate all counts together, then return one row per column.
+SET @Sql = N'
+SELECT
+    p.[Column_Name],
+    p.[Distinct_Count]
+FROM (
+    SELECT ' + @CountExpressions + N'
+    FROM ' + @QualifiedName + N'
+) AS counts
+UNPIVOT (
+    [Distinct_Count] FOR [Column_Name] IN (' + @ColumnList + N')
+) AS p
+ORDER BY p.[Column_Name];';
+
+EXEC sys.sp_executesql @Sql;
+
+Result
+Column_Name	Distinct_Count
+Active	2
+BEOL_Node	14
+FEOL_Node	12
+Lineage_Id	20
+Technology_Family	52
+Technology_Family_Id	52
+
+
+Source
+Query
+
+
+
+
+from pyspark.sql import functions as F
+
+# ============================================================
+# CONFIGURATION - CHANGE ONLY TABLE NAME
+# ============================================================
+
+TABLE_NAME = "Polar_Lakehouse_POC.VisionProd.`dboPrc.TechnologyFamilyCodes`"
+
+# ============================================================
+# LOAD COMPLETE TABLE
+# ============================================================
+
+df = spark.table(TABLE_NAME)
+
+# ============================================================
+# CALCULATE DISTINCT COUNT FOR EACH COLUMN
+# ============================================================
+
+distinct_counts = df.agg(
+    *[
+        F.countDistinct(
+            F.col(f"`{col.replace('`', '``')}`")
+        ).alias(f"col_{i}")
+        for i, col in enumerate(df.columns)
+    ]
+).collect()[0]
+
+# ============================================================
+# DISPLAY COLUMN NAMES AND DISTINCT COUNTS AS TEXT
+# ============================================================
+
+print("=" * 80)
+print(f"{'Column_Name':<45} {'Distinct_Count':>20}")
+print("=" * 80)
+
+for i, col in enumerate(df.columns):
+    print(f"{col:<45} {distinct_counts[f'col_{i}']:>20,}")
+
+print("=" * 80)
+
+# ============================================================
+# DISPLAY TOTAL ROW COUNT AT THE END
+# ============================================================
+
+total_rows = df.count()
+
+print(f"\nTABLE NAME       : {TABLE_NAME}")
+print(f"TOTAL ROW COUNT  : {total_rows:,}")
+print(f"TOTAL COLUMNS    : {len(df.columns)}")
+print("=" * 80)
+
+Result
+
+================================================================================
+Column_Name                                         Distinct_Count
+================================================================================
+TechnologyFamilyId                                              52
+TECHNOLOGYFAMILY                                                52
+ACTIVE                                                           2
+LineageId                                                       20
+BEOLnode                                                        14
+FEOLnode                                                        12
+================================================================================
+
+TABLE NAME       : Polar_Lakehouse_POC.VisionProd.`dboPrc.TechnologyFamilyCodes`
+TOTAL ROW COUNT  : 52
+TOTAL COLUMNS    : 6
+================================================================================
+
+
+
+
+Now we will validate MES.DimTechnologyCodes	103             VisionProd.dboPrc.TechnologyCodes 103
+
+
+Target
+Query
+SELECT COUNT(*) from MES.DimTechnologyCodes;
+Result
+103
+
+Query 
+
+DECLARE @SchemaName sysname = N'MES';
+DECLARE @TableName  sysname = N'DimTechnologyCodes';
+
+DECLARE @QualifiedName nvarchar(517) =
+    QUOTENAME(@SchemaName) + N'.' + QUOTENAME(@TableName);
+
+DECLARE @ObjectId int = OBJECT_ID(@QualifiedName);
+DECLARE @CountExpressions nvarchar(max);
+DECLARE @ColumnList nvarchar(max);
+DECLARE @Sql nvarchar(max);
+
+IF @ObjectId IS NULL
+BEGIN
+    THROW 50001, 'Table not found or not visible in the current database.', 1;
+END;
+
+-- Build one distinct-count expression for each column.
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS nvarchar(max)
+        ), N', '
+    ),
+    @ColumnList = STRING_AGG(
+        CAST(QUOTENAME(c.name) AS nvarchar(max)), N', '
+    )
+FROM sys.columns AS c
+WHERE c.object_id = @ObjectId;
+
+-- Calculate all counts together, then return one row per column.
+SET @Sql = N'
+SELECT
+    p.[Column_Name],
+    p.[Distinct_Count]
+FROM (
+    SELECT ' + @CountExpressions + N'
+    FROM ' + @QualifiedName + N'
+) AS counts
+UNPIVOT (
+    [Distinct_Count] FOR [Column_Name] IN (' + @ColumnList + N')
+) AS p
+ORDER BY p.[Column_Name];';
+
+EXEC sys.sp_executesql @Sql;
+
+Result-
+Column_Name	Distinct_Count
+Active	2
+Dispatch_Pipe	6
+Epi_Res	20
+Gox_Thick_Logic	23
+Substrate_Iso	7
+Surface_Iso	7
+Technology	103
+Technology_Family_Id	51
+Technology_Id	103
+Tub_Iso	9
+Zone1_End_Mask_Lvl	10
+Zone2A_End_Mask_Lvl	7
+Zone2B_End_Mask_Lvl	13
+Zone2C_End_Mask_Lvl	4
+Zone3A_Start_Mask_Lvl	9
+Zone3B_Start_Mask_Lvl	4
+Zone3C_Start_Mask_Lvl	4
+Zone3D_Start_Mask_Lvl	19
+
+
+Source
+Query
+from pyspark.sql import functions as F
+
+# ============================================================
+# CONFIGURATION - CHANGE ONLY TABLE NAME
+# ============================================================
+
+TABLE_NAME = "Polar_Lakehouse_POC.VisionProd.`dboPrc.TechnologyCodes`"
+
+# ============================================================
+# LOAD COMPLETE TABLE
+# ============================================================
+
+df = spark.table(TABLE_NAME)
+
+# ============================================================
+# CALCULATE DISTINCT COUNT FOR EACH COLUMN
+# ============================================================
+
+distinct_counts = df.agg(
+    *[
+        F.countDistinct(
+            F.col(f"`{col.replace('`', '``')}`")
+        ).alias(f"col_{i}")
+        for i, col in enumerate(df.columns)
+    ]
+).collect()[0]
+
+# ============================================================
+# DISPLAY COLUMN NAMES AND DISTINCT COUNTS AS TEXT
+# ============================================================
+
+print("=" * 80)
+print(f"{'Column_Name':<45} {'Distinct_Count':>20}")
+print("=" * 80)
+
+for i, col in enumerate(df.columns):
+    print(f"{col:<45} {distinct_counts[f'col_{i}']:>20,}")
+
+print("=" * 80)
+
+# ============================================================
+# DISPLAY TOTAL ROW COUNT AT THE END
+# ============================================================
+
+total_rows = df.count()
+
+print(f"\nTABLE NAME       : {TABLE_NAME}")
+print(f"TOTAL ROW COUNT  : {total_rows:,}")
+print(f"TOTAL COLUMNS    : {len(df.columns)}")
+print("=" * 80)
+
+Result-
+================================================================================
+Column_Name                                         Distinct_Count
+================================================================================
+TechnologyId                                                   103
+TECHNOLOGY                                                     103
+ACTIVE                                                           2
+TechnologyFamilyId                                              51
+EpiRes                                                          20
+SurfaceIso                                                       7
+TubIso                                                           9
+SubstrateIso                                                     7
+GoxThickLogic                                                   23
+ZONE1_END_MASK_LVL                                              10
+ZONE2A_END_MASK_LVL                                              7
+ZONE2B_END_MASK_LVL                                             13
+ZONE2C_END_MASK_LVL                                              4
+ZONE3A_START_MASK_LVL                                            9
+ZONE3B_START_MASK_LVL                                            4
+ZONE3C_START_MASK_LVL                                            4
+ZONE3D_START_MASK_LVL                                           19
+DispatchPipe                                                     6
+================================================================================
+
+TABLE NAME       : Polar_Lakehouse_POC.VisionProd.`dboPrc.TechnologyCodes`
+TOTAL ROW COUNT  : 103
+TOTAL COLUMNS    : 18
+================================================================================
+
+
+
+Now we will validate MES.DimProcessTechnology	167         VisionProd.dboPrc.ProcessCodes 167
+
+
+Target
+Query
+SELECT COUNT(*) from MES.DimProcessTechnology;
+Result- 167
+
+
+Query 
+
+DECLARE @SchemaName sysname = N'MES';
+DECLARE @TableName  sysname = N'DimProcessTechnology';
+
+DECLARE @QualifiedName nvarchar(517) =
+    QUOTENAME(@SchemaName) + N'.' + QUOTENAME(@TableName);
+
+DECLARE @ObjectId int = OBJECT_ID(@QualifiedName);
+DECLARE @CountExpressions nvarchar(max);
+DECLARE @ColumnList nvarchar(max);
+DECLARE @Sql nvarchar(max);
+
+IF @ObjectId IS NULL
+BEGIN
+    THROW 50001, 'Table not found or not visible in the current database.', 1;
+END;
+
+-- Build one distinct-count expression for each column.
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS nvarchar(max)
+        ), N', '
+    ),
+    @ColumnList = STRING_AGG(
+        CAST(QUOTENAME(c.name) AS nvarchar(max)), N', '
+    )
+FROM sys.columns AS c
+WHERE c.object_id = @ObjectId;
+
+-- Calculate all counts together, then return one row per column.
+SET @Sql = N'
+SELECT
+    p.[Column_Name],
+    p.[Distinct_Count]
+FROM (
+    SELECT ' + @CountExpressions + N'
+    FROM ' + @QualifiedName + N'
+) AS counts
+UNPIVOT (
+    [Distinct_Count] FOR [Column_Name] IN (' + @ColumnList + N')
+) AS p
+ORDER BY p.[Column_Name];';
+
+EXEC sys.sp_executesql @Sql;
+
+Result
+Column_Name	Distinct_Count
+BEOL_Node	0
+Dispatch_Pipeline	0
+Enforce_Machine_OCAP	2
+Enforce_Restricted_Aligner	2
+Epilayer_Resistance	0
+FEOL_Node	0
+Gox_Thickness_Logic	0
+Ignore_EDC_Min_Lot_Run_Limit	2
+Is_Process_Active	2
+Is_Tech_Family_Active	0
+Is_Technology_Active	0
+Lineage_ID	0
+Metal_Layer_Count	8
+Param_1_Flag	2
+Process_ID	167
+Process_Name	167
+Substrate_Isolation	0
+Surface_Isolation	0
+Technology_Family_ID	0
+Technology_Family_Name	0
+Technology_ID	98
+Technology_Name	0
+Top_Metal_Layer	7
+Tub_Isolation	0
+Zone1_End_Mask_Level	0
+Zone2A_End_Mask_Level	0
+Zone2B_End_Mask_Level	0
+Zone2C_End_Mask_Level	0
+Zone3A_Start_Mask_Level	0
+Zone3B_Start_Mask_Level	0
+Zone3C_Start_Mask_Level	0
+Zone3D_Start_Mask_Level	0
+
+Source
+Query
+from pyspark.sql import functions as F
+
+# ============================================================
+# CONFIGURATION - CHANGE ONLY TABLE NAME
+# ============================================================
+
+TABLE_NAME = "Polar_Lakehouse_POC.VisionProd.`dboPrc.ProcessCodes`"
+
+# ============================================================
+# LOAD COMPLETE TABLE
+# ============================================================
+
+df = spark.table(TABLE_NAME)
+
+# ============================================================
+# CALCULATE DISTINCT COUNT FOR EACH COLUMN
+# ============================================================
+
+distinct_counts = df.agg(
+    *[
+        F.countDistinct(
+            F.col(f"`{col.replace('`', '``')}`")
+        ).alias(f"col_{i}")
+        for i, col in enumerate(df.columns)
+    ]
+).collect()[0]
+
+# ============================================================
+# DISPLAY COLUMN NAMES AND DISTINCT COUNTS AS TEXT
+# ============================================================
+
+print("=" * 80)
+print(f"{'Column_Name':<45} {'Distinct_Count':>20}")
+print("=" * 80)
+
+for i, col in enumerate(df.columns):
+    print(f"{col:<45} {distinct_counts[f'col_{i}']:>20,}")
+
+print("=" * 80)
+
+# ============================================================
+# DISPLAY TOTAL ROW COUNT AT THE END
+# ============================================================
+
+total_rows = df.count()
+
+print(f"\nTABLE NAME       : {TABLE_NAME}")
+print(f"TOTAL ROW COUNT  : {total_rows:,}")
+print(f"TOTAL COLUMNS    : {len(df.columns)}")
+print("=" * 80)
+
+Result
+================================================================================
+Column_Name                                         Distinct_Count
+================================================================================
+ProcessId                                                      167
+PROCESS                                                        167
+ACTIVE                                                           2
+TechnologyId                                                    98
+EnforceMachineOCAP                                               2
+IgnoreEdcMinimumLotRunLimit                                      2
+MetalLayerCount                                                  8
+TopMetal                                                         7
+Param1Flag                                                       2
+EnforceRestrictedAligner                                         2
+================================================================================
+
+TABLE NAME       : Polar_Lakehouse_POC.VisionProd.`dboPrc.ProcessCodes`
+TOTAL ROW COUNT  : 167
+TOTAL COLUMNS    : 10
+================================================================================
+
+
+
+
+
+Now we will validate MES.DimRouteCodes	2225                VisionProd.dboPrc.RouteCodes 2225
+
+
+Target
+Query
+SELECT count(*) from MES.DimRouteCodes;
+Result - 2225
+
+Query 
+
+
+DECLARE @SchemaName sysname = N'MES';
+DECLARE @TableName  sysname = N'DimRouteCodes';
+
+DECLARE @QualifiedName nvarchar(517) =
+    QUOTENAME(@SchemaName) + N'.' + QUOTENAME(@TableName);
+
+DECLARE @ObjectId int = OBJECT_ID(@QualifiedName);
+DECLARE @CountExpressions nvarchar(max);
+DECLARE @ColumnList nvarchar(max);
+DECLARE @Sql nvarchar(max);
+
+IF @ObjectId IS NULL
+BEGIN
+    THROW 50001, 'Table not found or not visible in the current database.', 1;
+END;
+
+-- Build one distinct-count expression for each column.
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS nvarchar(max)
+        ), N', '
+    ),
+    @ColumnList = STRING_AGG(
+        CAST(QUOTENAME(c.name) AS nvarchar(max)), N', '
+    )
+FROM sys.columns AS c
+WHERE c.object_id = @ObjectId;
+
+-- Calculate all counts together, then return one row per column.
+SET @Sql = N'
+SELECT
+    p.[Column_Name],
+    p.[Distinct_Count]
+FROM (
+    SELECT ' + @CountExpressions + N'
+    FROM ' + @QualifiedName + N'
+) AS counts
+UNPIVOT (
+    [Distinct_Count] FOR [Column_Name] IN (' + @ColumnList + N')
+) AS p
+ORDER BY p.[Column_Name];';
+
+EXEC sys.sp_executesql @Sql;
+
+Result
+Column_Name	Distinct_Count
+Active	2
+Customer_ID	16
+Dispatch_Pipe	38
+EEPROM	2
+HCV	2
+MIM	2
+Obsolete_ROUTE	2150
+Process_ID	148
+Route_Code_ID	2225
+Route_Family	259
+Route_Family_ID	259
+Route_ID	2225
+nLink	2
+
+Source
+Query
+
+
+USE [TrainingVision];
+
+-- ============================================================
+-- 1. CREATE TEMPORARY TABLE USING SOURCE JOIN
+-- ============================================================
+
+DROP TABLE IF EXISTS #DimRouteCodes;
+
+SELECT
+    rc.RouteCodeId       AS Route_Code_ID,
+    rc.RouteFamilyId     AS Route_Family_ID,
+    rc.RouteId           AS Route_ID,
+    rc.Obsolete_ROUTE    AS Obsolete_ROUTE,
+    rc.DispatchPipe      AS Dispatch_Pipe,
+    rc.CustomerId        AS Customer_ID,
+    rfc.ROUTEFAMILY      AS Route_Family,
+    rfc.ACTIVE           AS Active,
+    rfc.ProcessId        AS Process_ID,
+    rfc.EEPROM           AS EEPROM,
+    rfc.HCV              AS HCV,
+    rfc.nLink            AS nLink,
+    rfc.MIM              AS MIM
+INTO #DimRouteCodes
+FROM [TrainingVision].[dboPrc].[RouteCodes] rc
+LEFT JOIN [TrainingVision].[dboPrc].[RouteFamilyCodes] rfc
+    ON rc.RouteFamilyId = rfc.RouteFamilyId;
+
+
+-- ============================================================
+-- 2. DECLARE VARIABLES
+-- ============================================================
+
+DECLARE @CountExpressions NVARCHAR(MAX);
+DECLARE @ColumnList NVARCHAR(MAX);
+DECLARE @Sql NVARCHAR(MAX);
+
+
+-- ============================================================
+-- 3. DYNAMICALLY GET ALL COLUMNS AND BUILD DISTINCT COUNTS
+-- ============================================================
+
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS NVARCHAR(MAX)
+        ),
+        N', '
+    ),
+
+    @ColumnList = STRING_AGG(
+        CAST(
+            QUOTENAME(c.name)
+            AS NVARCHAR(MAX)
+        ),
+        N', '
+    )
+
+FROM tempdb.sys.columns c
+WHERE c.object_id = OBJECT_ID('tempdb..#DimRouteCodes');
+
+
+-- ============================================================
+-- 4. CALCULATE DISTINCT COUNT FOR EVERY COLUMN
+-- ============================================================
+
+SET @Sql = N'
+SELECT
+    p.Column_Name,
+    p.Distinct_Count
+FROM
+(
+    SELECT
+        ' + @CountExpressions + N'
+    FROM #DimRouteCodes
+) AS counts
+
+UNPIVOT
+(
+    Distinct_Count
+    FOR Column_Name IN (' + @ColumnList + N')
+) AS p
+
+ORDER BY p.Column_Name;
+
+
+-- ============================================================
+-- 5. DISPLAY TOTAL ROW COUNT AFTER DISTINCT COUNTS
+-- ============================================================
+
+SELECT
+    COUNT_BIG(*) AS Total_Rows
+FROM #DimRouteCodes;
+';
+
+
+-- ============================================================
+-- 6. EXECUTE DYNAMIC QUERY
+-- ============================================================
+
+EXEC sys.sp_executesql @Sql;
+
+
+verfied it with the ADZE sql server
+
+Result-
+Column_Name	Distinct_Count
+Active	2
+Customer_ID	16
+Dispatch_Pipe	38
+EEPROM	2
+HCV	2
+MIM	2
+nLink	2
+Obsolete_ROUTE	2150
+Process_ID	148
+Route_Code_ID	2225
+Route_Family	259
+Route_Family_ID	259
+Route_ID	2225
+
+Total_Rows
+2225
+
+Now we will validate MES.DimRouteDescription	2706            VisionProd.dbo.RTEINFO 2706
+
+
+Target
+Query
+SELECT count(*) from MES.DimRouteDescription;
+Result - 2706
+
+Query 
+
+DECLARE @SchemaName sysname = N'MES';
+DECLARE @TableName  sysname = N'DimRouteDescription';
+
+DECLARE @QualifiedName nvarchar(517) =
+    QUOTENAME(@SchemaName) + N'.' + QUOTENAME(@TableName);
+
+DECLARE @ObjectId int = OBJECT_ID(@QualifiedName);
+DECLARE @CountExpressions nvarchar(max);
+DECLARE @ColumnList nvarchar(max);
+DECLARE @Sql nvarchar(max);
+
+IF @ObjectId IS NULL
+BEGIN
+    THROW 50001, 'Table not found or not visible in the current database.', 1;
+END;
+
+-- Build one distinct-count expression for each column.
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS nvarchar(max)
+        ), N', '
+    ),
+    @ColumnList = STRING_AGG(
+        CAST(QUOTENAME(c.name) AS nvarchar(max)), N', '
+    )
+FROM sys.columns AS c
+WHERE c.object_id = @ObjectId;
+
+-- Calculate all counts together, then return one row per column.
+SET @Sql = N'
+SELECT
+    p.[Column_Name],
+    p.[Distinct_Count]
+FROM (
+    SELECT ' + @CountExpressions + N'
+    FROM ' + @QualifiedName + N'
+) AS counts
+UNPIVOT (
+    [Distinct_Count] FOR [Column_Name] IN (' + @ColumnList + N')
+) AS p
+ORDER BY p.[Column_Name];';
+
+EXEC sys.sp_executesql @Sql;
+
+Result-
+Column_Name	Distinct_Count
+Aligner_Type	5
+Alignments_Count	37
+Changed_By_User	37
+Class_Code	5
+Control_Plan_Number	958
+Date_Changed	2653
+Is_Active	2
+Is_Available_In_Process_Control	2
+Is_Process_Control_Monitor	23
+Is_Subroute	2
+Is_Zero_Defect	2
+Marketing_Name	439
+Material_Type	83
+Metal_Layer_Count	6
+No_New_Parts_Assigned	2
+Process_Name	179
+Qualification_Type_Code	3
+Replacement_Name	97
+Resist_Type	3
+Rollup_Cost	1687
+Rollup_Hours	2544
+Rollup_Software	2542
+Rollup_Structure	2520
+Rollup_Yield	2541
+Route	2706
+Route_Backend_Code	5
+Route_Description	1910
+Route_Description_Suffix	983
+Route_Group_1	12
+Route_Group_2	24
+Route_ID	2706
+Route_Revision	2
+Route_Status	9
+Special_Metrology_Code	17
+Viewable_Advanced	2
+Viewable_Summary	2
+Wafer_Size	3
+
+
+Source
+Query
+from pyspark.sql import functions as F
+
+# ============================================================
+# CONFIGURATION - CHANGE ONLY TABLE NAME
+# ============================================================
+
+TABLE_NAME = "Polar_Lakehouse_POC.VisionProd.`dbo.RTEINFO`"
+
+# ============================================================
+# LOAD COMPLETE TABLE
+# ============================================================
+
+df = spark.table(TABLE_NAME)
+
+# ============================================================
+# CALCULATE DISTINCT COUNT FOR EACH COLUMN
+# ============================================================
+
+distinct_counts = df.agg(
+    *[
+        F.countDistinct(
+            F.col(f"`{col.replace('`', '``')}`")
+        ).alias(f"col_{i}")
+        for i, col in enumerate(df.columns)
+    ]
+).collect()[0]
+
+# ============================================================
+# DISPLAY COLUMN NAMES AND DISTINCT COUNTS AS TEXT
+# ============================================================
+
+print("=" * 80)
+print(f"{'Column_Name':<45} {'Distinct_Count':>20}")
+print("=" * 80)
+
+for i, col in enumerate(df.columns):
+    print(f"{col:<45} {distinct_counts[f'col_{i}']:>20,}")
+
+print("=" * 80)
+
+# ============================================================
+# DISPLAY TOTAL ROW COUNT AT THE END
+# ============================================================
+
+total_rows = df.count()
+
+print(f"\nTABLE NAME       : {TABLE_NAME}")
+print(f"TOTAL ROW COUNT  : {total_rows:,}")
+print(f"TOTAL COLUMNS    : {len(df.columns)}")
+print("=" * 80)
+
+Result-
+================================================================================
+Column_Name                                         Distinct_Count
+================================================================================
+ROUTE                                                        2,703
+ACTIVE                                                           2
+WAFERSIZE                                                        3
+PROCESS                                                        179
+RTEGRP1                                                         12
+RTEGRP2                                                         25
+DATE_CHANGED                                                 2,650
+USERNAME                                                        37
+SUBROUTEFLAG                                                     2
+ROUTEDESC                                                    1,914
+RTESTATUS                                                       10
+RTEREVISION                                                      3
+ALIGNERTYPE                                                      6
+ALIGNSCOUNT                                                     37
+CLASSCODE                                                        5
+METALLAYERCOUNT                                                  6
+CONTROLPLANNUMBER                                              957
+MARKETINGNAME                                                  440
+ROLLUP_STRUCTURE                                             2,515
+ROLLUP_SOFT                                                  2,537
+ROLLUP_YIELD                                                 2,536
+ROLLUP_HOURS                                                 2,539
+RouteId                                                      2,703
+MATERIAL                                                        86
+RTEBACKENDCODE                                                   5
+QINTYPECODE                                                      3
+AVAILABLE_PRC                                                    2
+RTESPECIALMETROLOGYCODE                                         17
+ROUTEDESCSUFFIX                                                986
+RESISTTYPE                                                       3
+PROCESS_CONTROL_MONITOR                                         23
+REPLACEMENT_NAME                                                97
+VIEWABLE_S                                                       2
+VIEWABLE_A                                                       2
+IS_ZERODEFECT                                                    2
+NoNewPartsAssigned                                               2
+ROLLUP_COST                                                  1,682
+RouteRevision                                                    0
+================================================================================
+
+TABLE NAME       : Polar_Lakehouse_POC.VisionProd.`dbo.RTEINFO`
+TOTAL ROW COUNT  : 2,703
+TOTAL COLUMNS    : 38
+================================================================================
+
+
+
+-------------------------------------------------------------------------------------------- 
+
+Now we will validate MES.FactLotStatus	           VisionProd.dbo.LOTSTATIC,LOTSTATUS  
+
+
+Target
+Query
+SELECT count(*) from MES.FactLotStatus;
+Result -3153640
+
+Query 
+
+DECLARE @SchemaName sysname = N'MES';
+DECLARE @TableName  sysname = N'FactLotStatus';
+
+DECLARE @QualifiedName nvarchar(517) =
+    QUOTENAME(@SchemaName) + N'.' + QUOTENAME(@TableName);
+
+DECLARE @ObjectId int = OBJECT_ID(@QualifiedName);
+DECLARE @CountExpressions nvarchar(max);
+DECLARE @ColumnList nvarchar(max);
+DECLARE @Sql nvarchar(max);
+
+IF @ObjectId IS NULL
+BEGIN
+    THROW 50001, 'Table not found or not visible in the current database.', 1;
+END;
+
+-- Build one distinct-count expression for each column.
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS nvarchar(max)
+        ), N', '
+    ),
+    @ColumnList = STRING_AGG(
+        CAST(QUOTENAME(c.name) AS nvarchar(max)), N', '
+    )
+FROM sys.columns AS c
+WHERE c.object_id = @ObjectId;
+
+-- Calculate all counts together, then return one row per column.
+SET @Sql = N'
+SELECT
+    p.[Column_Name],
+    p.[Distinct_Count]
+FROM (
+    SELECT ' + @CountExpressions + N'
+    FROM ' + @QualifiedName + N'
+) AS counts
+UNPIVOT (
+    [Distinct_Count] FOR [Column_Name] IN (' + @ColumnList + N')
+) AS p
+ORDER BY p.[Column_Name];';
+
+EXEC sys.sp_executesql @Sql;
+
+Result-
+Column_Name	Distinct_Count
+Actual_Program_Name	414
+Available_Chambers	10
+Completed_Quantity	74
+Critical_Sequence_Count	8
+Critical_Sequence_Due	3087
+Critical_Sequence_Name	23
+Critical_Sequence_Start	3099
+Current_Demand_Device	0
+Current_Disposition_Area	123
+Current_Machine_ID	112
+Current_Output_Critical_Ratio	1
+Current_Recipe_ID	501
+Current_Recipe_Other_Info	570
+Current_Recipe_Revision	8
+Current_Route_Id	602
+Current_Shot	949
+Datetime_Requested_By	8
+Demand_Date	23040
+Dispatch_Mode	7
+Dispatch_Priority	1
+Due_Date	1902855
+End_Process_Time	610
+Fab_Priority	114
+Good_Move_Flag	2
+Hold_Code	50
+Hot_Flag	5
+In_Critical_Sequence_Flag	2
+In_Ship_Window	2
+LRR_Flag	3
+Last_Modified	10942
+List_Count	3
+List_Place	3
+Local_Dispatch_Machine	215
+Local_Dispatch_Rank	24
+Local_Dispatch_Recipe_ID	78
+Local_Dispatch_Recipe_Key_Id	798
+Lot_ID	3153640
+Lot_Static_ID	3153640
+Lot_Status	5
+Lot_Status_ID	11137
+MDS_Event_Hold_Code	54
+Mask_Level	105
+MoveIn_Employee_ID	232
+Move_Status	8
+NRE_Delay_06hr	2
+NRE_Delay_12hr	2
+NRE_Delay_24hr	2
+Obsolete_Current_Route_Code	150
+Obsolete_Route	2022
+Operation_Code	718
+Operation_Description	260
+Original_Quantity	49
+Owner_Code	53
+PPID	457
+PQL_Flag	3
+Peginated_Date	0
+Port	5
+Process_Code	178
+Project_Output_Adjustment	0
+Project_Output_Code	3697
+Project_Output_XF	2486
+Quality_Incident_Number	31
+Quantity	25
+Rack_Shelf_ID	1505
+Recipe_Key_ID	904
+Require_Checksum_Verification	2
+Rework_Code	10
+Rework_From_Operation	39
+Rework_Rtn_Operation	31
+Rework_Rtn_Runcard_Number	40
+Route_Id	2074
+Run_Card_ID	983
+Start_Disp_Time	2816
+Start_Hold_Time	7268
+Start_Process_Time	1049
+Start_Process_Time_Verified	1
+Start_Queue_Time	10363
+Target_Machine	255
+Target_Operation	71
+Target_Recipe_ID	9
+Target_Recipe_Key_Id	344
+Tencor_Flag	2
+VQL_Flag	3
+Value_Added	7
+WIP_Flag	2
+WIP_Turn_Zone	12
+
+
+Source
+Query
+Used ADZE server to validate
+USE [TrainingVision];
+
+-- ============================================================
+-- 1. RECONSTRUCT MES.FactLotStatus FROM SOURCE TABLES
+-- ============================================================
+
+
+SELECT
+    i.LotStaticId AS Lot_Static_ID,
+    i.LOT AS Lot_ID,
+    i.Obsolete_ROUTE AS Obsolete_Route,
+    i.OWNERCODE AS Owner_Code,
+    i.QTY_ORIG AS Original_Quantity,
+    i.QTY_COMPLETED AS Completed_Quantity,
+    i.DUEDATE AS Due_Date,
+    i.LOTSTATUS AS Lot_Status,
+    i.HOTFLAG AS Hot_Flag,
+    i.VQLFLAG AS VQL_Flag,
+    i.LRRFLAG AS LRR_Flag,
+    i.PROCESS AS Process_Code,
+    i.DEMANDDATE AS Demand_Date,
+    i.PQL_FLAG AS PQL_Flag,
+    i.VALUEADDED AS Value_Added,
+    i.QUALITYINCIDENTNO AS Quality_Incident_Number,
+    i.TENCORFLAG AS Tencor_Flag,
+    v.OPER AS Operation_Code,
+    v.QTY AS Quantity,
+    v.MOVESTATUS AS Move_Status,
+    v.PROJOUT AS Project_Output_Code,
+    v.START_QUEUE_TIME AS Start_Queue_Time,
+    v.START_PROCESS_TIME AS Start_Process_Time,
+    v.START_DISP_TIME AS Start_Disp_Time,
+    v.RUNCARD AS Run_Card_ID,
+    v.CUR_DISP_AREA AS Current_Disposition_Area,
+    v.CUR_MACHINE AS Current_Machine_ID,
+    v.HOLDCODE AS Hold_Code,
+    v.OPERDESC AS Operation_Description,
+    v.MASK_LVL AS Mask_Level,
+    v.Obsolete_CUR_ROUTE AS Obsolete_Current_Route_Code,
+    v.WIPTURNZONE AS WIP_Turn_Zone,
+
+    CASE
+        WHEN v.LOT = i.LOT THEN 'TRUE'
+        ELSE 'FALSE'
+    END AS WIP_Flag,
+
+    v.INCRITICALSEQ AS In_Critical_Sequence_Flag,
+    v.START_HOLD_TIME AS Start_Hold_Time,
+    v.REWORK_RTN_RUNCARD AS Rework_Rtn_Runcard_Number,
+    v.REWORK_RTN_OPER AS Rework_Rtn_Operation,
+    v.REWORKCODE AS Rework_Code,
+    v.REWORK_FROM_OPER AS Rework_From_Operation,
+    v.RackShelfID AS Rack_Shelf_ID,
+    v.RecipeKeyId AS Recipe_Key_ID,
+    v.PEGDATE AS Peginated_Date,
+    v.CUR_SHOT AS Current_Shot,
+    v.END_PROCESS_TIME AS End_Process_Time,
+    v.LAST_MODIFIED AS Last_Modified,
+    v.CUR_RECIPE_ID AS Current_Recipe_ID,
+    v.CUR_RECIPE_REV AS Current_Recipe_Revision,
+    v.CUR_DEMANDDEV AS Current_Demand_Device,
+    v.CUR_OUTCRITICALRATIO AS Current_Output_Critical_Ratio,
+    v.MOVEIN_EMPID AS MoveIn_Employee_ID,
+    v.LIST_COUNT AS List_Count,
+    v.LIST_PLACE AS List_Place,
+    v.GOODMOVE AS Good_Move_Flag,
+    v.CUR_RECIPE_OTHERINFO AS Current_Recipe_Other_Info,
+    v.TARGET_OPERATION AS Target_Operation,
+    v.TARGET_MACHINE AS Target_Machine,
+    v.DISPATCH_MODE AS Dispatch_Mode,
+    v.MDS_EVENT_HOLDCODE AS MDS_Event_Hold_Code,
+    v.FABPRIO AS Fab_Priority,
+    v.NREdelay06hr AS NRE_Delay_06hr,
+    v.NREdelay12hr AS NRE_Delay_12hr,
+    v.NREdelay24hr AS NRE_Delay_24hr,
+    v.PROJOUTADJ AS Project_Output_Adjustment,
+    v.INSHIPWINDOW AS In_Ship_Window,
+    v.DATETIME_REQUESTED_BY AS Datetime_Requested_By,
+    v.START_PROCESS_TIME_VERIFIED AS Start_Process_Time_Verified,
+    v.REQUIRE_CHECKSUM_VERIFICATION AS Require_Checksum_Verification,
+    v.CRITICALSEQDUE AS Critical_Sequence_Due,
+    v.ACTUAL_PROGRAMNAME AS Actual_Program_Name,
+    v.PROJOUTXF AS Project_Output_XF,
+    v.DISPATCH_PRIO AS Dispatch_Priority,
+    v.AvailableChambers AS Available_Chambers,
+    v.Port AS Port,
+    v.PPID AS PPID,
+    v.CRITICALSEQSTART AS Critical_Sequence_Start,
+    v.TARGET_RECIPE_ID AS Target_Recipe_ID,
+    v.CRITICALSEQCNT AS Critical_Sequence_Count,
+    v.CRITICALSEQNAME AS Critical_Sequence_Name,
+    v.LocalDispatchRank AS Local_Dispatch_Rank,
+    v.LocalDispatchMachine AS Local_Dispatch_Machine,
+    v.LocalDispatchRecipe_ID AS Local_Dispatch_Recipe_ID,
+    v.LotStatusId AS Lot_Status_ID,
+    v.TargetRecipeKeyId AS Target_Recipe_Key_Id,
+    v.LocalDispatchRecipeKeyId AS Local_Dispatch_Recipe_Key_Id,
+    v.CurrentRouteId AS Current_Route_Id,
+    i.RouteId AS Route_Id
+
+INTO #FactLotStatus
+
+FROM [TrainingVision].[dbo].[LOTSTATIC] i
+
+LEFT JOIN [TrainingVision].[dbo].[LOTSTATUS] v
+    ON i.LotStaticId = v.LotStaticId;
+
+
+-- ============================================================
+-- 2. DECLARE VARIABLES
+-- ============================================================
+
+DECLARE @CountExpressions NVARCHAR(MAX);
+DECLARE @ColumnList NVARCHAR(MAX);
+DECLARE @Sql NVARCHAR(MAX);
+
+
+-- ============================================================
+-- 3. DYNAMICALLY GENERATE DISTINCT COUNTS
+-- ============================================================
+
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS NVARCHAR(MAX)
+        ),
+        N', '
+    ),
+
+    @ColumnList = STRING_AGG(
+        CAST(
+            QUOTENAME(c.name)
+            AS NVARCHAR(MAX)
+        ),
+        N', '
+    )
+
+FROM tempdb.sys.columns c
+WHERE c.object_id = OBJECT_ID('tempdb..#FactLotStatus');
+
+
+-- ============================================================
+-- 4. DISPLAY DISTINCT COUNTS AND TOTAL ROWS
+-- ============================================================
+
+SET @Sql = N'
+
+SELECT
+    p.Column_Name,
+    p.Distinct_Count
+FROM
+(
+    SELECT
+        ' + @CountExpressions + N'
+    FROM #FactLotStatus
+) AS counts
+
+UNPIVOT
+(
+    Distinct_Count
+    FOR Column_Name IN (' + @ColumnList + N')
+) AS p
+
+ORDER BY p.Column_Name;
+
+
+SELECT
+    COUNT_BIG(*) AS Total_Rows
+FROM #FactLotStatus;
+
+';
+
+-- ============================================================
+-- 5. EXECUTE
+-- ============================================================
+
+EXEC sys.sp_executesql @Sql;
+
+Result-
+Column_Name	Distinct_Count
+Actual_Program_Name	340
+Available_Chambers	10
+Completed_Quantity	74
+Critical_Sequence_Count	9
+Critical_Sequence_Due	1125
+Critical_Sequence_Name	17
+Critical_Sequence_Start	1126
+Current_Demand_Device	0
+Current_Disposition_Area	118
+Current_Machine_ID	102
+Current_Output_Critical_Ratio	1
+Current_Recipe_ID	294
+Current_Recipe_Other_Info	478
+Current_Recipe_Revision	8
+Current_Route_Id	516
+Current_Shot	551
+Datetime_Requested_By	7
+Demand_Date	23040
+Dispatch_Mode	6
+Dispatch_Priority	1
+Due_Date	1907383
+End_Process_Time	383
+Fab_Priority	98
+Good_Move_Flag	2
+Hold_Code	47
+Hot_Flag	5
+In_Critical_Sequence_Flag	2
+In_Ship_Window	2
+Last_Modified	7520
+List_Count	3
+List_Place	3
+Local_Dispatch_Machine	209
+Local_Dispatch_Rank	27
+Local_Dispatch_Recipe_ID	69
+Local_Dispatch_Recipe_Key_Id	680
+Lot_ID	3158282
+Lot_Static_ID	3158282
+Lot_Status	5
+Lot_Status_ID	7680
+LRR_Flag	3
+Mask_Level	104
+MDS_Event_Hold_Code	50
+Move_Status	8
+MoveIn_Employee_ID	176
+NRE_Delay_06hr	2
+NRE_Delay_12hr	2
+NRE_Delay_24hr	2
+Obsolete_Current_Route_Code	131
+Obsolete_Route	2022
+Operation_Code	689
+Operation_Description	238
+Original_Quantity	49
+Owner_Code	53
+Peginated_Date	0
+Port	5
+PPID	288
+PQL_Flag	3
+Process_Code	178
+Project_Output_Adjustment	0
+Project_Output_Code	2187
+Project_Output_XF	1910
+Quality_Incident_Number	31
+Quantity	25
+Rack_Shelf_ID	1339
+Recipe_Key_ID	647
+Require_Checksum_Verification	2
+Rework_Code	10
+Rework_From_Operation	31
+Rework_Rtn_Operation	25
+Rework_Rtn_Runcard_Number	34
+Route_Id	2074
+Run_Card_ID	871
+Start_Disp_Time	1872
+Start_Hold_Time	4329
+Start_Process_Time	625
+Start_Process_Time_Verified	1
+Start_Queue_Time	7009
+Target_Machine	184
+Target_Operation	62
+Target_Recipe_ID	9
+Target_Recipe_Key_Id	218
+Tencor_Flag	2
+Value_Added	7
+VQL_Flag	3
+WIP_Flag	2
+WIP_Turn_Zone	12
+
+Total_Rows
+3158282
+
+Now we will validate  MES.DimLot	                    VisionProd.dbo.LOTSTATIC 
+
+
+Target
+Query
+SELECT count(*) from MES.DimLot;
+Result- 3156567
+
+Query 
+
+DECLARE @SchemaName sysname = N'MES';
+DECLARE @TableName  sysname = N'DimLot';
+
+DECLARE @QualifiedName nvarchar(517) =
+    QUOTENAME(@SchemaName) + N'.' + QUOTENAME(@TableName);
+
+DECLARE @ObjectId int = OBJECT_ID(@QualifiedName);
+DECLARE @CountExpressions nvarchar(max);
+DECLARE @ColumnList nvarchar(max);
+DECLARE @Sql nvarchar(max);
+
+IF @ObjectId IS NULL
+BEGIN
+    THROW 50001, 'Table not found or not visible in the current database.', 1;
+END;
+
+-- Build one distinct-count expression for each column.
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            N'COUNT_BIG(DISTINCT ' + QUOTENAME(c.name) +
+            N') AS ' + QUOTENAME(c.name)
+            AS nvarchar(max)
+        ), N', '
+    ),
+    @ColumnList = STRING_AGG(
+        CAST(QUOTENAME(c.name) AS nvarchar(max)), N', '
+    )
+FROM sys.columns AS c
+WHERE c.object_id = @ObjectId;
+
+-- Calculate all counts together, then return one row per column.
+SET @Sql = N'
+SELECT
+    p.[Column_Name],
+    p.[Distinct_Count]
+FROM (
+    SELECT ' + @CountExpressions + N'
+    FROM ' + @QualifiedName + N'
+) AS counts
+UNPIVOT (
+    [Distinct_Count] FOR [Column_Name] IN (' + @ColumnList + N')
+) AS p
+ORDER BY p.[Column_Name];';
+
+EXEC sys.sp_executesql @Sql;
+
+Result-
+Column_Name	Distinct_Count
+Aligs_Completed	37
+Assigned_Alligner	15
+Automative_Tecnor_Flag	3
+CheckSum_Scribe_Base	60
+Completion_Date	2389506
+Custom_Lot	118243
+Customer_Code	60
+Customer_Code_Active_Flag	2
+Customer_ID	59
+Customer_Notify_Number	2336
+Customer_Waiver_Number	1796
+Die_Code	5641
+EDC_Requested_Flag	2
+ERP_Flag_FG_Transfer	4
+ERP_Flag_Raw_Updated	2
+Engineer_Split_Flag	3
+FINALOZDEMAND	0
+Fab_Area_Flag	2
+Fab_Area_ID	121
+Hold_Code	48
+Hold_Code_Active_Flag	2
+Hold_Code_Flag	2
+Hold_Description	48
+Hold_Group_1	1
+Hold_Group_2	4
+Hot_Description	5
+Hot_Flag_Code_Active_Flag	1
+Hot_Flag_Code_Flag	1
+Hot_Flag_ID	5
+Hot_Priority_Flag	3
+Kit_Date	2059233
+Lot_ID	3156567
+Lot_Static_ID	3156567
+Lot_Valuation_Status	2
+Move_Status	8
+Move_Status_Description	8
+Move_Status_Flag	2
+Move_Status_ID	8
+Original_Due_Date	1944221
+Original_OwnerCode	48
+Owner_Code_Active_Flag	2
+Owner_Code_ID	53
+PEG_Date_Originated	3
+Parameter_1_Flag	2
+Parent_Area_Code	46
+Part_Number	5713
+Part_Revision	32
+Part_Status	5
+Project_Number	178
+RTE_Revision	2
+RTE_Status	8
+Requested_Engineer	3522
+Resist_Type	3
+Restricted_Aligner	50
+Sales_Order	103092
+Schedule_Date	1476
+So_Line	821
+Start_Date	2029049
+Target_Part_Number	5314
+Wafer_Scribe_ID	3107665
+Wafer_Size	2
+Work_Request	17555
+
+
+Source
+Query
+USE [TrainingVision];
+
+-- ============================================================
+-- 1. DECLARE VARIABLES
+-- ============================================================
+
+DECLARE @SelectColumns NVARCHAR(MAX);
+DECLARE @CountExpressions NVARCHAR(MAX);
+DECLARE @UnpivotColumns NVARCHAR(MAX);
+DECLARE @Sql NVARCHAR(MAX);
+
+-- ============================================================
+-- 2. DEFINE TARGET COLUMN MAPPINGS
+-- ============================================================
+
+DECLARE @Mapping TABLE (
+    ColumnOrder INT IDENTITY(1,1),
+    TargetColumn SYSNAME,
+    SourceExpression NVARCHAR(MAX)
+);
+
+INSERT INTO @Mapping (TargetColumn, SourceExpression)
+VALUES
+('Lot_Static_ID', 'i.LotStaticId'),
+('Lot_ID', 'i.LOT'),
+('Part_Number', 'i.PART'),
+('Target_Part_Number', 'i.TARGET_PRT'),
+('Wafer_Scribe_ID', 'i.WAFERSCRIBE'),
+('Start_Date', 'i.DATE_STARTED'),
+('Completion_Date', 'i.DATE_COMPLETED'),
+('Die_Code', 'i.DIE_CODE'),
+('Wafer_Size', 'i.WAFERSIZE'),
+('Kit_Date', 'i.DATE_KITTED'),
+('Requested_Engineer', 'i.REQ_ENGINEER'),
+('Customer_Code', 'i.CUSTOMER'),
+('Schedule_Date', 'i.SCHEDULEDATE'),
+('Lot_Valuation_Status', 'oc.VALUED'),
+('Owner_Code_Active_Flag', 'oc.ACTIVE'),
+('Owner_Code_ID', 'oc.OwnerCodeId'),
+('Hot_Priority_Flag', 'fc.HOTPRIO'),
+('Hot_Description', 'fc.HOTDESC'),
+('Hot_Flag_Code_Active_Flag', 'fc.ACTIVE'),
+('Hot_Flag_ID', 'fc.HotFlagId'),
+('Customer_ID', 'cc.CustomerId'),
+('Customer_Code_Active_Flag', 'cc.ACTIVE'),
+('Hold_Code_Active_Flag', 'hc.ACTIVE'),
+('Hold_Description', 'hc.HOLDDESC'),
+('Hold_Group_1', 'hc.HOLDGRP1'),
+('Hold_Group_2', 'hc.HOLDGRP2'),
+('Move_Status_Description', 'msc.MOVESTATUSDESC'),
+('Move_Status_ID', 'msc.MoveStatusId'),
+('Parent_Area_Code', 'fa.PARENT_AREA'),
+('Fab_Area_ID', 'fa.FabAreaId'),
+
+('Move_Status_Flag',
+ 'CASE WHEN v.MOVESTATUS = msc.MOVESTATUS
+ THEN ''TRUE'' ELSE ''FALSE'' END'),
+
+('Hot_Flag_Code_Flag',
+ 'CASE WHEN i.HOTFLAG = fc.HOTFLAG
+ THEN ''TRUE'' ELSE ''FALSE'' END'),
+
+('Fab_Area_Flag',
+ 'CASE WHEN v.CUR_DISP_AREA = fa.CHILD_AREA
+ THEN ''TRUE'' ELSE ''FALSE'' END'),
+
+('Hold_Code_Flag',
+ 'CASE WHEN v.HOLDCODE = hc.HOLDCODE
+ THEN ''TRUE'' ELSE ''FALSE'' END'),
+
+('Sales_Order', 'i.SALESORDER'),
+('So_Line', 'i.SOLINE'),
+('Custom_Lot', 'i.CUSTLOT'),
+('Project_Number', 'i.PROJNO'),
+('Work_Request', 'i.WORKREQUEST'),
+('Hold_Code', 'hc.HOLDCODE'),
+('Resist_Type', 'i.RESISTTYPE'),
+('Automative_Tecnor_Flag', 'i.AUTOMOTIVE_TENCORFLAG'),
+('Engineer_Split_Flag', 'i.ENGSPLITFLAG'),
+('Assigned_Alligner', 'i.ASSIGNED_ALIGNER'),
+('Original_Due_Date', 'i.DUEDATE_ORIG'),
+('Original_OwnerCode', 'i.OWNERCODE_ORIG'),
+('Part_Status', 'i.PRTSTATUS'),
+('Part_Revision', 'i.PRTREVISION'),
+('RTE_Status', 'i.RTESTATUS'),
+('RTE_Revision', 'i.RTEREVISION'),
+('Aligs_Completed', 'i.ALIGNSCOMPLETED'),
+('Parameter_1_Flag', 'i.PARAM1FLAG'),
+('EDC_Requested_Flag', 'i.EDCREQUIREDFLAG'),
+('Customer_Waiver_Number', 'i.CUSTOMERWAIVERNO'),
+('ERP_Flag_Raw_Updated', 'i.ERPFLAG_RAWUPDATED'),
+('ERP_Flag_FG_Transfer', 'i.ERPFLAG_FGTRANSFER'),
+('FINALOZDEMAND', 'i.FINALOZDEMAND'),
+('Customer_Notify_Number', 'i.CUSTOMERNOTIFYNO'),
+('PEG_Date_Originated', 'i.PEGDATE_ORIG'),
+('CheckSum_Scribe_Base', 'i.CHECKSUM_SCRIBEBASE'),
+('Restricted_Aligner', 'i.RESTRICTED_ALIGNER'),
+('Move_Status', 'msc.MOVESTATUS');
+
+-- ============================================================
+-- 3. GENERATE SELECT EXPRESSIONS
+-- ============================================================
+
+SELECT
+    @SelectColumns = STRING_AGG(
+        CAST(
+            SourceExpression + ' AS ' + QUOTENAME(TargetColumn)
+            AS NVARCHAR(MAX)
+        ),
+        ', '
+    ) WITHIN GROUP (ORDER BY ColumnOrder)
+FROM @Mapping;
+
+-- ============================================================
+-- 4. GENERATE DISTINCT COUNT EXPRESSIONS
+-- ============================================================
+
+SELECT
+    @CountExpressions = STRING_AGG(
+        CAST(
+            'COUNT_BIG(DISTINCT ' + QUOTENAME(TargetColumn) +
+            ') AS ' + QUOTENAME(TargetColumn)
+            AS NVARCHAR(MAX)
+        ),
+        ', '
+    ) WITHIN GROUP (ORDER BY ColumnOrder)
+FROM @Mapping;
+
+-- ============================================================
+-- 5. GENERATE UNPIVOT COLUMN LIST
+-- ============================================================
+
+SELECT
+    @UnpivotColumns = STRING_AGG(
+        CAST(
+            QUOTENAME(TargetColumn)
+            AS NVARCHAR(MAX)
+        ),
+        ', '
+    ) WITHIN GROUP (ORDER BY ColumnOrder)
+FROM @Mapping;
+
+-- ============================================================
+-- 6. BUILD SOURCE JOIN QUERY
+-- ============================================================
+
+SET @Sql = N'
+
+WITH SourceData AS
+(
+    SELECT
+        ' + @SelectColumns + N'
+
+    FROM [TrainingVision].[dbo].[LOTSTATIC] i
+
+    LEFT JOIN [TrainingVision].[dbo].[LOTSTATUS] v
+        ON i.LotStaticId = v.LotStaticId
+
+    LEFT JOIN [TrainingVision].[dbo].[OWNERCODES] oc
+        ON i.OWNERCODE = oc.OWNERCODE
+
+    LEFT JOIN [TrainingVision].[dbo].[HOTFLAGCODES] fc
+        ON i.HOTFLAG = fc.HOTFLAG
+
+    LEFT JOIN [TrainingVision].[dbo].[CUSTOMERCODES] cc
+        ON i.CUSTOMER = cc.CUSTOMER
+
+    LEFT JOIN [TrainingVision].[dbo].[HOLDCODES] hc
+        ON v.HOLDCODE = hc.HOLDCODE
+
+    LEFT JOIN [TrainingVision].[dbo].[MOVESTATUSCODES] msc
+        ON v.MOVESTATUS = msc.MOVESTATUS
+
+    LEFT JOIN [TrainingVision].[dbo].[FAB_AREAS] fa
+        ON v.CUR_DISP_AREA = fa.CHILD_AREA
+),
+
+-- ============================================================
+-- 7. CALCULATE ALL DISTINCT COUNTS AND TOTAL ROWS
+-- ============================================================
+
+Counts AS
+(
+    SELECT
+        COUNT_BIG(*) AS Total_Rows,
+        ' + @CountExpressions + N'
+    FROM SourceData
+)
+
+-- ============================================================
+-- 8. DISPLAY COLUMN-WISE DISTINCT COUNTS
+-- ============================================================
+
+SELECT
+    p.Column_Name,
+    p.Distinct_Count
+FROM Counts c
+
+UNPIVOT
+(
+    Distinct_Count
+    FOR Column_Name IN (' + @UnpivotColumns + N')
+) AS p
+
+ORDER BY p.Column_Name;
+
+';
+
+-- ============================================================
+-- 9. EXECUTE QUERY
+-- ============================================================
+
+EXEC sys.sp_executesql @Sql;
+
+Result
+Column_Name	Distinct_Count
+Aligs_Completed	37
+Assigned_Alligner	15
+Automative_Tecnor_Flag	3
+CheckSum_Scribe_Base	60
+Completion_Date	2394809
+Custom_Lot	118250
+Customer_Code	60
+Customer_Code_Active_Flag	2
+Customer_ID	59
+Customer_Notify_Number	2338
+Customer_Waiver_Number	1797
+Die_Code	5641
+EDC_Requested_Flag	2
+Engineer_Split_Flag	3
+ERP_Flag_FG_Transfer	3
+ERP_Flag_Raw_Updated	2
+Fab_Area_Flag	2
+Fab_Area_ID	118
+FINALOZDEMAND	0
+Hold_Code	46
+Hold_Code_Active_Flag	1
+Hold_Code_Flag	2
+Hold_Description	46
+Hold_Group_1	1
+Hold_Group_2	4
+Hot_Description	5
+Hot_Flag_Code_Active_Flag	1
+Hot_Flag_Code_Flag	1
+Hot_Flag_ID	5
+Hot_Priority_Flag	3
+Kit_Date	2060909
+Lot_ID	3158282
+Lot_Static_ID	3158282
+Lot_Valuation_Status	2
+Move_Status	8
+Move_Status_Description	8
+Move_Status_Flag	2
+Move_Status_ID	8
+Original_Due_Date	1945877
+Original_OwnerCode	48
+Owner_Code_Active_Flag	2
+Owner_Code_ID	53
+Parameter_1_Flag	2
+Parent_Area_Code	47
+Part_Number	5713
+Part_Revision	31
+Part_Status	5
+PEG_Date_Originated	3
+Project_Number	177
+Requested_Engineer	2587
+Resist_Type	3
+Restricted_Aligner	50
+RTE_Revision	2
+RTE_Status	8
+Sales_Order	103094
+Schedule_Date	1476
+So_Line	821
+Start_Date	2031144
+Target_Part_Number	5314
+Wafer_Scribe_ID	3109361
+Wafer_Size	2
+Work_Request	17484
+
+Total_Rows
+3158282
+
+
