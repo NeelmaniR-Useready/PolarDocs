@@ -1,17 +1,17 @@
 # Production-to-Fabric Data Validation Findings Report
-**Source:** `Polar_Lakehouse_POC.VisionProd` (source objects in `TrainingVision`)  
+**Source:** `ADZE SQL Server` (source objects in `VisionProd`)  
 **Target:** Fabric `MES.{table}` objects  
 **Evidence:** User-supplied validation transcript (`Pasted text.txt`)  
 **Prepared:** 21 December 2026
 
 ## 1. Executive summary
-The validation covers 10 Fabric MES objects and their stated VisionProd/TrainingVision source objects. The six small reference/dimension tables (Route Class, Route Status, Lineage, Technology Family, Technology, and Route Codes) show matching row counts in the detailed results. `DimProcessTechnology` has matching row counts but a substantial column-count/shape difference (32 target columns versus 10 source columns in the reported outputs). `DimRouteDescription`, `FactLotStatus`, and `DimLot` have measurable row-count or distinct-count differences and require reconciliation before being treated as validated.
+The validation covers 10 Fabric MES objects and their stated VisionProd source objects. The six small reference/dimension tables (Route Class, Route Status, Lineage, Technology Family, Technology, and Route Codes) show matching row counts in the detailed results. `DimProcessTechnology` has matching row counts but a substantial column-count/shape difference (32 target columns versus 10 source columns in the reported outputs). `DimRouteDescription`, `FactLotStatus`, and `DimLot` have measurable row-count or distinct-count differences and require reconciliation before being treated as validated.
 
 **Overall conclusion:** results support partial validation, not a blanket pass. Count checks and distinct-count checks are profiling evidence; they do not prove row-by-row equality, correct joins, referential integrity, or semantic equivalence.
 
 ## 2. Dataset orientation and scope
 - Target: Fabric objects named `MES.{table}`.
-- Source: `VisionProd` objects in the `Polar_Lakehouse_POC` lakehouse; source SQL reconstruction is executed against `TrainingVision` tables on ADZE where shown.
+- Source: `VisionProd` objects in the `ADZE Server`; source SQL reconstruction is executed against tables on ADZE where shown.
 - Validation evidence includes table row counts, per-column distinct counts, and source-side reconstructions using joins for composite target objects.
 - No common extraction timestamp, snapshot identifier, or transaction-consistent cutoff is stated in the supplied evidence.
 
