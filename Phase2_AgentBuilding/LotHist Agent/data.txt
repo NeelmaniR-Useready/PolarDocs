@@ -1,1 +1,8 @@
 All lothist data , prompts , settings and configurations to be documented here .
+
+
+Issues facing:
+
+You said What technology, technology family, and lineage does lot T1508W1587 belong to?
+Bot said
+Error Message: The connector 'SQL Server' returned an HTTP error with code 400. Inner Error: Required parameter: 'query' missing for requested operation: 'ExecutePassThroughNativeQueryAsync'. Error Code: ConnectorRequestFailure Conversation Id: 5516533f-a990-4295-8581-3341e323850c Time (UTC): 2026-12-28T16:49:23.629Z
